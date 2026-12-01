@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Faridibin\Paystack\Exceptions;
 
-class AuthenticationException extends PaystackException
+/**
+ * Paystack rejected the secret key (HTTP 401).
+ */
+class AuthenticationException extends ApiException
 {
     /**
      * Create a new AuthenticationException instance
      *
-     * @param string $message The exception message
+     * @param string $message Paystack's message.
+     * @param int $code The HTTP status code.
+     * @param array|null $errorsBag The decoded response body.
      */
-    public function __construct(string $message = 'Invalid API key provided')
+    public function __construct(string $message = 'Invalid API key provided', int $code = 401, array|null $errorsBag = [])
     {
-        parent::__construct($message, 401);
+        parent::__construct($message, $code, $errorsBag);
     }
 }
