@@ -54,11 +54,11 @@ it('absorbs unknown keys via the variadic catch-all without erroring', function 
     expect($dto->name)->toBe('Monthly Retainer');
 });
 
-it('serializes back to an array with enums and dates flattened', function () {
+it('serializes back to an array with enums and dates flattened and nulls omitted', function () {
     $array = (new PlanDTO(...Fixtures::plan()['data']))->toArray();
 
     expect($array['currency'])->toBe('NGN')
         ->and($array['interval'])->toBe('monthly')
-        ->and($array['createdAt'])->toBe('2016-03-29 22:42:50')
-        ->and($array)->not->toHaveKey('description'); // null values are omitted
+        ->and($array['createdAt'])->toBe('2016-03-29T22:42:50.000+00:00')
+        ->and($array)->not->toHaveKey('description');
 });

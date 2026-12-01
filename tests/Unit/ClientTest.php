@@ -24,6 +24,9 @@ const SECRET = 'sk_test_0123456789abcdef';
  * Build a Client backed by a queued mock handler. Every request that reaches the
  * mock is recorded in the returned history (one entry per attempt).
  *
+ * @param array $queue Responses and exceptions the mock handler returns, in order
+ * @param array $options Extra client options merged over the test defaults
+ * @param string|null $key The secret key passed to the client
  * @return array{0: Client, 1: ArrayObject}
  */
 function paystackClient(array $queue, array $options = [], ?string $key = SECRET): array
@@ -35,12 +38,17 @@ function paystackClient(array $queue, array $options = [], ?string $key = SECRET
     return [new Client($key, options: ['handler' => $stack, 'retry_delay' => 0] + $options), $history];
 }
 
+/**
+ * Build a PSR-7 response with a JSON-encoded body.
+ *
+ * @param int $status The HTTP status code
+ * @param array $body The payload to JSON-encode as the response body
+ * @return Psr7Response
+ */
 function json(int $status, array $body): Psr7Response
 {
     return new Psr7Response($status, ['Content-Type' => 'application/json'], json_encode($body));
 }
-
-// ── Success ──────────────────────────────────────────────────────────────────
 
 it('decodes a successful JSON response into an array', function () {
     [$client] = paystackClient([json(200, ['status' => true, 'message' => 'OK'])]);
@@ -56,11 +64,19 @@ it('sends the secret key as a bearer token', function () {
     expect($history[0]['request']->getHeaderLine('Authorization'))->toBe('Bearer ' . SECRET);
 });
 
+it('writes bool query parameters as true and false, as Paystack documents them', function () {
+    [$client, $history] = paystackClient([json(200, ['status' => true])]);
+
+    $client->send('GET', '/bank', ['query' => ['country' => 'ghana', 'use_cursor' => true, 'pay_with_bank' => false, 'perPage' => 50]]);
+
+    parse_str($history[0]['request']->getUri()->getQuery(), $query);
+
+    expect($query)->toBe(['country' => 'ghana', 'use_cursor' => 'true', 'pay_with_bank' => 'false', 'perPage' => '50']);
+});
+
 it('exposes the secret key', function () {
     expect((new Client('sk_test_xyz'))->getSecretKey())->toBe('sk_test_xyz');
 });
-
-// ── Error mapping (point 6) ──────────────────────────────────────────────────
 
 it('maps Paystack errors to typed exceptions carrying the message and HTTP status', function (int $status, string $class) {
     [$client] = paystackClient([json($status, ['status' => false, 'message' => "Paystack says {$status}"])]);
@@ -134,8 +150,6 @@ it('throws instead of returning when the throw option is on', function () {
         ->toThrow(AuthenticationException::class, 'Invalid key');
 });
 
-// ── Secret key never in an exception (point 6) ───────────────────────────────
-
 it('redacts secret keys that appear in Paystack\'s message or body', function () {
     [$client] = paystackClient([json(400, ['status' => false, 'message' => 'Key ' . SECRET . ' is not allowed', 'meta' => ['key' => SECRET]])]);
 
@@ -152,7 +166,6 @@ it('never chains the HTTP exception, which holds the Authorization header', func
 
     $result = $client->send('GET', '/balance');
 
-    // print_r dumps every property of the exception, including its trace.
     expect($result->getPrevious())->toBeNull()
         ->and(print_r($result, true))->not->toContain(SECRET)
         ->and((string) $result)->not->toContain(SECRET);
@@ -168,8 +181,6 @@ it('keeps the secret key out of debug output', function () {
 it('refuses to be serialized, so a key cannot leak into a queue payload', function () {
     expect(fn () => serialize(new Client(SECRET)))->toThrow(LogicException::class, 'cannot be serialized');
 });
-
-// ── Keyless clients (point 3) ────────────────────────────────────────────────
 
 it('calls public endpoints without a secret key and without an Authorization header', function (string $endpoint) {
     [$client, $history] = paystackClient([json(200, ['status' => true, 'data' => []])], key: null);
@@ -197,8 +208,6 @@ it('treats a blank secret key as no key', function (string $blank) {
     expect((new Client($blank))->getSecretKey())->toBeNull();
 })->with(['', '   ']);
 
-// ── Timeouts (point 6) ───────────────────────────────────────────────────────
-
 it('applies sensible default timeouts', function () {
     [$client, $history] = paystackClient([json(200, ['status' => true])]);
 
@@ -223,8 +232,6 @@ it('accepts a ClientOptions instance', function () {
     expect($client->getOptions()->timeout)->toBe(12.0)
         ->and($client->getOptions()->retries)->toBe(1);
 });
-
-// ── Retries (point 6) ────────────────────────────────────────────────────────
 
 it('does not retry by default', function () {
     [$client, $history] = paystackClient([json(503, []), json(200, ['status' => true])]);

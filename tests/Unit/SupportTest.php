@@ -6,8 +6,6 @@ use Faridibin\Paystack\Support\PublicEndpoints;
 use Faridibin\Paystack\Support\Redactor;
 use Faridibin\Paystack\Support\RetryPolicy;
 
-// ── PublicEndpoints ──────────────────────────────────────────────────────────
-
 it('allows the endpoints Paystack serves without a key', function (string $method, string $endpoint) {
     expect(PublicEndpoints::allows($method, $endpoint))->toBeTrue();
 })->with([
@@ -49,8 +47,6 @@ it('lists the public endpoints in the missing-key message', function () {
         ->and($e->getEndpoint())->toBe('/transaction');
 });
 
-// ── ClientOptions ────────────────────────────────────────────────────────────
-
 it('has safe defaults', function () {
     $o = new ClientOptions();
 
@@ -89,8 +85,6 @@ it('rejects negative values', function (array $options) {
 })->with([[['timeout' => -1]], [['connect_timeout' => -1]], [['retries' => -1]], [['retry_delay' => -1]]])
     ->throws(InvalidArgumentException::class);
 
-// ── RetryPolicy ──────────────────────────────────────────────────────────────
-
 it('only retries what cannot have been processed twice', function (string $method, ?int $status, bool $connection, bool $retry) {
     expect(RetryPolicy::shouldRetry($method, $status, $connection))->toBe($retry);
 })->with([
@@ -110,8 +104,6 @@ it('backs off exponentially', function () {
         ->and(RetryPolicy::delay(2, 200))->toBe(400)
         ->and(RetryPolicy::delay(3, 200))->toBe(800);
 });
-
-// ── Redactor ─────────────────────────────────────────────────────────────────
 
 it('redacts secret keys and bearer tokens', function () {
     expect(Redactor::redact('key sk_live_AbC123 and sk_test_xyz9'))->toBe('key [redacted] and [redacted]')

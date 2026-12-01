@@ -47,3 +47,29 @@ it('keeps the secret key out of the trace when the signature is invalid', functi
             ->and(print_r($e->getTrace(), true))->not->toContain('sk_live_WEBHOOKSECRET');
     }
 });
+
+it('accepts an IP from a list the app passes in, and only from that list', function () {
+    $ips = ['10.0.0.1', ' 10.0.0.2 '];
+
+    expect(Webhook::isIpWhitelisted('10.0.0.1', $ips))->toBeInstanceOf(Webhook::class)
+        ->and(Webhook::isIpWhitelisted('10.0.0.2', $ips))->toBeInstanceOf(Webhook::class)
+        ->and(fn () => Webhook::isIpWhitelisted('52.31.139.75', $ips))
+        ->toThrow(PaystackException::class, 'IP not whitelisted');
+});
+
+it('uses Paystack\'s IPs when the list is null or empty', function (?array $ips) {
+    foreach (Webhook::PAYSTACK_WHITELISTED_IPS as $ip) {
+        expect(Webhook::isIpWhitelisted($ip, $ips))->toBeInstanceOf(Webhook::class);
+    }
+
+    expect(fn () => Webhook::isIpWhitelisted('1.2.3.4', $ips))
+        ->toThrow(PaystackException::class, 'IP not whitelisted');
+})->with([
+    'null' => [null],
+    'empty' => [[]],
+    'blank entries' => [['', '  ']],
+]);
+
+it('rejects a signature of a different length without a warning', function () use ($secretKey) {
+    Webhook::validateSignature('payload', '', $secretKey);
+})->throws(PaystackException::class, 'Invalid signature');

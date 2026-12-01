@@ -3,20 +3,19 @@
 /**
  * Currency must match the supported currency table in Paystack's docs
  * (https://paystack.com/docs/api/) exactly: the same currencies, subunits,
- * descriptions and transaction minimums. Change this table only when Paystack's
- * docs change.
+ * descriptions and transaction minimums. XOF's subunit is "-" in the docs and
+ * null here. Change this table only when Paystack's docs change.
  */
 
 use Faridibin\Paystack\Enums\Currency;
 
 const PAYSTACK_DOCS_CURRENCIES = [
-    // code => [subunit, description, transaction minimum]; null subunit is "-" in the docs.
-    'NGN' => ['Kobo', 'Nigerian Naira', 50.00],
-    'USD' => ['Cent', 'US Dollar', 2.00],
-    'GHS' => ['Pesewa', 'Ghanaian Cedi', 0.10],
-    'ZAR' => ['Cent', 'South African Rand', 1.00],
-    'KES' => ['Cent', 'Kenyan Shilling', 3.00],
-    'XOF' => [null, 'West African CFA Franc', 1.00],
+    'NGN' => ['subunit' => 'Kobo', 'description' => 'Nigerian Naira', 'minimum' => 50.00],
+    'USD' => ['subunit' => 'Cent', 'description' => 'US Dollar', 'minimum' => 2.00],
+    'GHS' => ['subunit' => 'Pesewa', 'description' => 'Ghanaian Cedi', 'minimum' => 0.10],
+    'ZAR' => ['subunit' => 'Cent', 'description' => 'South African Rand', 'minimum' => 1.00],
+    'KES' => ['subunit' => 'Cent', 'description' => 'Kenyan Shilling', 'minimum' => 3.00],
+    'XOF' => ['subunit' => null, 'description' => 'West African CFA Franc', 'minimum' => 1.00],
 ];
 
 it('has exactly the currencies in Paystack\'s docs', function () {
@@ -31,7 +30,7 @@ it('uses the subunit, description and transaction minimum from Paystack\'s docs'
         ->and($currency->getDescription())->toBe($description)
         ->and($currency->getTransactionMinimum())->toBe($minimum);
 })->with(array_map(
-    fn (string $code, array $row) => [$code, ...$row],
+    fn (string $code, array $row) => [$code, $row['subunit'], $row['description'], $row['minimum']],
     array_keys(PAYSTACK_DOCS_CURRENCIES),
     PAYSTACK_DOCS_CURRENCIES,
 ));

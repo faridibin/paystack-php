@@ -106,6 +106,23 @@ try {
 
 All extend `PaystackException`. Secret keys and bearer tokens are redacted from every exception message and payload, the underlying Guzzle exception (which holds the `Authorization` header) is never chained, and key parameters are marked `#[\SensitiveParameter]` so PHP keeps them out of stack traces. `Paystack` and `Client` instances refuse to be serialized and hide the key from `var_dump()`/`dd()`.
 
+## Reading Responses
+
+`getData()` returns the DTO for the call (a `TransactionDTO`, a `Collection` of `BankDTO`s, …) or a `Generic` for calls without one. DTOs are built so that a change on Paystack's side never makes a call throw: fields a DTO doesn't declare are left out of it, numbers Paystack sends as strings are converted, and a value that can't be converted leaves the field at its default.
+
+Nothing Paystack sent is lost. `getRaw()` returns the decoded body as Paystack sent it, and `get()` reads a field from the DTO, falling back to that body:
+
+```php
+$response = $paystack->transactions()->verify('ref_abc123');
+
+$response->getData()->status;   // Status::SUCCESS
+$response->get('status');       // 'success'
+$response->get('currency');     // 'EGP', although the Currency enum, which follows the docs, has no EGP case
+$response->getRaw()['data'];    // everything Paystack sent
+```
+
+`toArray()` turns enums into their values and dates into ISO 8601 strings with their offset, e.g. `2024-08-22T09:15:02.000+00:00`, and leaves out null fields.
+
 ## Services
 
 ### Payments
@@ -377,11 +394,27 @@ try {
 }
 ```
 
-Paystack sends webhooks only from these IP addresses:
+Paystack's docs list these IP addresses for webhooks, and `isIpWhitelisted()` checks against them (`Webhook::PAYSTACK_WHITELISTED_IPS`):
 
 - `52.31.139.75`
 - `52.49.173.169`
 - `52.214.14.220`
+
+If Paystack announces new addresses before this package is updated, pass your own list; an empty list falls back to Paystack's:
+
+```php
+Webhook::isIpWhitelisted($ip, explode(',', getenv('PAYSTACK_WEBHOOK_IPS') ?: ''));
+```
+
+## Upgrading from 0.4
+
+- **Dates in `toArray()` are ISO 8601 with their offset**, e.g. `2024-08-22T09:15:02.000+00:00` instead of `2024-08-22 09:15:02`. The old format dropped the offset, so an app in a timezone other than UTC that parsed it read the wrong time. This also applies to `Response::get()`, `Response::toArray()`, `HealthStatusDTO` and `HealthSummaryDTO`.
+- **Responses no longer throw when Paystack changes its data.** A field a DTO didn't declare (e.g. a new one inside `log`) threw "Unknown named parameter" out of `verify()`, and a number sent as a string threw a `TypeError`. DTOs are now built by `Support\Hydrator`; see [Reading Responses](#reading-responses).
+- **New `Response::getRaw()`** returns the body as Paystack sent it. `Response::get()` falls back to it for fields the DTO doesn't declare or couldn't read.
+- **Fixed calls that always threw on a real response:** `checkBalance()` and `fetchBalanceLedger()` (lists without a DTO), and `createRecipient()` and `createBulkRecipients()` (a single object marked as a list). The last two now return a `Generic` and `isCollection()` is `false`.
+- **`LogDTO::getEndTime()`** no longer moves `start_time` forward each time it is called, and a Unix `start_time` is read as UTC.
+- **Bool query parameters are sent as `true` and `false`** (e.g. `use_cursor=true`), as Paystack's docs show them, instead of `1` and `0`.
+- **`Webhook::isIpWhitelisted()` takes an optional list of IPs**, and `Webhook::PAYSTACK_WHITELISTED_IPS` is now public. `validateSignature()` now passes the expected signature to `hash_equals()` first, as PHP documents; results are unchanged.
 
 ## Upgrading from 0.3
 

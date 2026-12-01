@@ -99,8 +99,6 @@ it('serializes back to an array including meta', function () {
         ->and($array['meta'])->toBe(['total' => 3]);
 });
 
-// ── Opting into exceptions (point 6) ─────────────────────────────────────────
-
 it('reports success and failure', function () {
     expect((new Response(['status' => true]))->successful())->toBeTrue()
         ->and((new Response(['status' => true]))->failed())->toBeFalse()

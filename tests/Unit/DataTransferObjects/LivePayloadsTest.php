@@ -23,6 +23,12 @@ use Faridibin\Paystack\Enums\Currency;
 use Faridibin\Paystack\Enums\Status;
 use Faridibin\Paystack\Services\Miscellaneous;
 
+/**
+ * Load a captured live Paystack payload from tests/payloads as a decoded array.
+ *
+ * @param string $name The payload file name, without the .json extension
+ * @return array
+ */
 function livePayload(string $name): array
 {
     return json_decode(file_get_contents(__DIR__ . "/../../payloads/{$name}.json"), true);
@@ -34,7 +40,6 @@ it('hydrates every live bank, with undocumented currencies and bank types as nul
 
     $banks = livePayload('live-banks');
 
-    // The fixture really does contain values outside the docs, so the null path is exercised.
     expect(array_column($banks, 'currency'))->toContain('EGP', 'RWF')
         ->and(array_column($banks, 'type'))->toContain('bceao', 'bnr', 'iban');
 
@@ -54,7 +59,6 @@ it('hydrates the live country list, which no longer sends can_go_live_automatica
         ->and(array_map(fn (CountryDTO $c) => $c->iso_code, $countries))->toBe(['NG', 'GH', 'ZA', 'KE', 'CI', 'EG', 'RW'])
         ->and($countries[0]->can_go_live_automatically)->toBeNull();
 
-    // Egypt (EGP) and Rwanda (RWF) use currencies Paystack's docs don't list.
     expect(array_map(fn (CountryDTO $c) => Currency::tryFrom((string) $c->default_currency_code)?->value, $countries))
         ->toBe(['NGN', 'GHS', 'ZAR', 'KES', 'XOF', null, null]);
 });

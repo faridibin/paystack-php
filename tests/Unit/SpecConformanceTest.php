@@ -20,6 +20,10 @@
  * Collapse path placeholders to a single `{}` token so spec placeholder names
  * ({id}, {code}, {reference}, …) and PHP interpolations ({$id}, {$code}, …)
  * compare equal.
+ *
+ * @param string $verb The HTTP verb
+ * @param string $path The endpoint path, possibly containing placeholders
+ * @return string
  */
 function normalizeEndpoint(string $verb, string $path): string
 {
@@ -32,11 +36,13 @@ function normalizeEndpoint(string $verb, string $path): string
  * Endpoints produced via dynamic path construction (not a string literal in the
  * send() call), which the static scanner cannot see. Keep this list tiny and
  * justified — each entry is a deliberate escape hatch.
+ * Subscriptions::toggle() builds its path with sprintf('/subscription/%s', $active ? 'enable' : 'disable').
+ *
+ * @return string[]
  */
 function dynamicEndpoints(): array
 {
     return [
-        // Subscriptions::toggle() → sprintf('/subscription/%s', $active ? 'enable' : 'disable')
         'POST /subscription/enable',
         'POST /subscription/disable',
     ];
@@ -44,6 +50,7 @@ function dynamicEndpoints(): array
 
 /**
  * Extract every literal verb+path the SDK can call, normalized.
+ * Only literal paths are found; a call whose path is a variable (e.g. send('POST', $endpoint)) is not.
  *
  * @return string[]
  */
@@ -58,9 +65,6 @@ function packageEndpoints(): array
         }
 
         $code = file_get_contents($file->getPathname());
-
-        // ->send('VERB', '/literal/path' | "/literal/path") — ignores calls
-        // whose path is a variable (e.g. send('POST', $endpoint, …)).
         preg_match_all(
             '/->send\(\s*[\'"](GET|POST|PUT|DELETE|PATCH)[\'"]\s*,\s*[\'"]([^\'"]+)[\'"]/',
             $code,
