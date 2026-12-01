@@ -4,12 +4,12 @@ on:
   workflow_call:
 
 jobs:
-
   # ── Unit tests + static analysis ─────────────────────────────────────────────
   # The whole suite is mock-based (Mockery/Pest) — no external services needed.
-  # Floor is PHP 8.2 here because the dev toolchain (pestphp/pest ^3) requires it;
-  # 8.4 guards against new deprecations. Runtime support for 8.1 is verified
-  # separately by the `floor` job below.
+  # Runs on every PHP version composer.json allows (^8.2): 8.2 is the floor and
+  # 8.6 is the newest release. Add each new PHP release here as it ships.
+  # On 8.6 one test reports a deprecation from Guzzle (`GuzzleHttp\Promise\Is`,
+  # "is" as a class name); it comes from the dependency and does not fail the run.
   unit:
     name: Unit — PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4']
+        php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
 
     steps:
       - name: Checkout code
@@ -50,27 +50,3 @@ jobs:
 
       - name: Run unit tests
         run: vendor/bin/pest --colors=always
-
-  # ── PHP 8.1 runtime floor ────────────────────────────────────────────────────
-  # The library supports PHP 8.1, but the dev toolchain (Pest 3) requires 8.2, so
-  # the full suite can't run there. `composer install` is no help either: even with
-  # --no-dev, Composer still *resolves* require-dev platform constraints, and Pest's
-  # `php ^8.2` blocks resolution on 8.1. A syntax lint needs no dependencies, so
-  # this leg parses every source file on PHP 8.1 — catching any 8.2-only syntax and
-  # backing the `"php": "^8.1"` claim in composer.json.
-  floor:
-    name: Floor — PHP 8.1 (lint)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Setup PHP 8.1
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          coverage: none
-
-      - name: Lint sources on PHP 8.1
-        run: find src -name '*.php' -print0 | xargs -0 -n1 -P4 php -l

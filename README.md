@@ -4,13 +4,13 @@ A modern, type-safe PHP SDK for [Paystack](https://paystack.com) payment process
 
 ## Requirements
 
-- PHP 8.0+
+- PHP 8.2+
 - Guzzle 7.x
 
 ## Installation
 
 ```bash
-composer require faridibin/paystack-php
+composer require faridibin/paystack-php:^0.4
 ```
 
 ## Getting Started
@@ -37,60 +37,129 @@ $paystack->customers()->create(['email' => 'customer@example.com', 'first_name' 
 
 The alias on the left of each entry is the dynamic method name you'll call on `$paystack`. Pick whatever names you like.
 
+### Without a secret key
+
+Some Paystack endpoints are public. A client created without a key can call them:
+
+```php
+use Faridibin\Paystack\Contracts\Services\MiscellaneousInterface;
+use Faridibin\Paystack\Services\Miscellaneous;
+
+$paystack = (new Paystack())
+    ->registerService('miscellaneous', Miscellaneous::class, MiscellaneousInterface::class);
+
+$banks = $paystack->miscellaneous()->listBanks('nigeria')->getData()->get();
+```
+
+The keyless endpoints are `GET /bank`, `GET /country`, `GET /address_verification/states` and `GET /decision/bin/{bin}`. Calling anything else without a key throws `Faridibin\Paystack\Exceptions\MissingSecretKeyException` before a request is sent, naming the endpoint and listing the public ones.
+
+### Timeouts, retries and exceptions
+
+Pass transport options as the third argument (or as an array to `Client`):
+
+```php
+$paystack = new Paystack('sk_live_...', options: [
+    'timeout'         => 30,    // seconds to wait for a response (default 30, 0 = forever)
+    'connect_timeout' => 10,    // seconds to wait while connecting (default 10)
+    'retries'         => 2,     // extra attempts (default 0)
+    'retry_delay'     => 200,   // first delay in ms, doubles each retry (default 200)
+    'throw'           => false, // throw typed exceptions instead of returning failed responses
+]);
+```
+
+Only failures that cannot have been processed twice are retried: 429 for any request, and connection errors or 5xx for GET requests only. A POST that timed out (a charge, a transfer) is never resent.
+
+## Handling Errors
+
+A failed call returns a failed `Response` carrying a typed exception with Paystack's message and the HTTP status. Throw it with `->throw()`, or set the `throw` option to throw on every failure:
+
+```php
+use Faridibin\Paystack\Exceptions\{ApiException, AuthenticationException, ConnectionException};
+
+$response = $paystack->transactions()->verify('ref_abc123');
+
+if ($response->failed()) {
+    $response->getException()->getStatusCode(); // e.g. 404
+}
+
+try {
+    $transaction = $paystack->transactions()->verify('ref_abc123')->throw()->getData();
+} catch (AuthenticationException $e) {
+    // 401: the secret key was rejected
+} catch (ApiException $e) {
+    // $e->getStatusCode(), $e->getMessage() (Paystack's), $e->getPaystackCode(), $e->getEndpoint()
+} catch (ConnectionException $e) {
+    // no response: DNS failure, refused connection, timeout
+}
+```
+
+| Exception                   | When                                                      |
+| --------------------------- | --------------------------------------------------------- |
+| `ValidationException`       | HTTP 400 or 422                                           |
+| `AuthenticationException`   | HTTP 401                                                  |
+| `NotFoundException`         | HTTP 404                                                  |
+| `RateLimitException`        | HTTP 429                                                  |
+| `ServerErrorException`      | HTTP 5xx                                                  |
+| `ApiException`              | Any other HTTP error; the parent of all of the above      |
+| `ConnectionException`       | No response was received                                  |
+| `MissingSecretKeyException` | A keyed endpoint was called without a key (always thrown) |
+
+All extend `PaystackException`. Secret keys and bearer tokens are redacted from every exception message and payload, the underlying Guzzle exception (which holds the `Authorization` header) is never chained, and key parameters are marked `#[\SensitiveParameter]` so PHP keeps them out of stack traces. `Paystack` and `Client` instances refuse to be serialized and hide the key from `var_dump()`/`dd()`.
+
 ## Services
 
 ### Payments
 
-| Suggested alias | Service class |
-|---|---|
-| `transactions()` | `Services\Payments\Transactions\Transactions` |
-| `splits()` | `Services\Payments\Transactions\Splits` |
-| `customers()` | `Services\Payments\Customers` |
-| `charge()` | `Services\Payments\Charge` |
-| `bulkCharges()` | `Services\Payments\BulkCharges` |
-| `refunds()` | `Services\Payments\Refunds` |
-| `subaccounts()` | `Services\Payments\Subaccounts` |
-| `disputes()` | `Services\Payments\Disputes` |
-| `settlements()` | `Services\Payments\Settlements` |
-| `paymentRequests()` | `Services\Payments\PaymentRequests` |
-| `dedicatedAccount()` | `Services\Payments\DedicatedAccount` |
-| `terminal()` | `Services\Payments\Terminal` |
-| `applePay()` | `Services\Payments\ApplePay` |
+| Suggested alias      | Service class                                 |
+| -------------------- | --------------------------------------------- |
+| `transactions()`     | `Services\Payments\Transactions\Transactions` |
+| `splits()`           | `Services\Payments\Transactions\Splits`       |
+| `customers()`        | `Services\Payments\Customers`                 |
+| `charge()`           | `Services\Payments\Charge`                    |
+| `bulkCharges()`      | `Services\Payments\BulkCharges`               |
+| `refunds()`          | `Services\Payments\Refunds`                   |
+| `subaccounts()`      | `Services\Payments\Subaccounts`               |
+| `disputes()`         | `Services\Payments\Disputes`                  |
+| `settlements()`      | `Services\Payments\Settlements`               |
+| `paymentRequests()`  | `Services\Payments\PaymentRequests`           |
+| `dedicatedAccount()` | `Services\Payments\DedicatedAccount`          |
+| `terminal()`         | `Services\Payments\Terminal`                  |
+| `applePay()`         | `Services\Payments\ApplePay`                  |
 
 ### Transfers
 
-| Suggested alias | Service class |
-|---|---|
-| `transfers()` | `Services\Transfers\Transfers` |
-| `recipients()` | `Services\Transfers\Recipients` |
-| `control()` | `Services\Transfers\Control` |
+| Suggested alias | Service class                   |
+| --------------- | ------------------------------- |
+| `transfers()`   | `Services\Transfers\Transfers`  |
+| `recipients()`  | `Services\Transfers\Recipients` |
+| `control()`     | `Services\Transfers\Control`    |
 
 ### Recurring
 
-| Suggested alias | Service class |
-|---|---|
-| `plans()` | `Services\Recurring\Plans` |
+| Suggested alias   | Service class                      |
+| ----------------- | ---------------------------------- |
+| `plans()`         | `Services\Recurring\Plans`         |
 | `subscriptions()` | `Services\Recurring\Subscriptions` |
 
 ### Commerce
 
-| Suggested alias | Service class |
-|---|---|
-| `products()` | `Services\Commerce\Products` |
+| Suggested alias  | Service class                    |
+| ---------------- | -------------------------------- |
+| `products()`     | `Services\Commerce\Products`     |
 | `paymentPages()` | `Services\Commerce\PaymentPages` |
 
 ### Other
 
-| Suggested alias | Service class |
-|---|---|
-| `integration()` | `Services\Integration` |
-| `verification()` | `Services\Verification` |
-| `miscellaneous()` | `Services\Miscellaneous` |
-| `balance()` | `Services\Balance` |
-| `directDebit()` | `Services\DirectDebit` |
+| Suggested alias     | Service class              |
+| ------------------- | -------------------------- |
+| `integration()`     | `Services\Integration`     |
+| `verification()`    | `Services\Verification`    |
+| `miscellaneous()`   | `Services\Miscellaneous`   |
+| `balance()`         | `Services\Balance`         |
+| `directDebit()`     | `Services\DirectDebit`     |
 | `virtualTerminal()` | `Services\VirtualTerminal` |
-| `storefront()` | `Services\Storefront` |
-| `order()` | `Services\Order` |
+| `storefront()`      | `Services\Storefront`      |
+| `order()`           | `Services\Order`           |
 
 ## Examples
 
@@ -313,6 +382,19 @@ Paystack sends webhooks only from these IP addresses:
 - `52.31.139.75`
 - `52.49.173.169`
 - `52.214.14.220`
+
+## Upgrading from 0.3
+
+- **PHP 8.2 or newer is required.** PHP 8.1 reached end of life on 31 December 2025, so 0.4 drops it. Apps still on 8.1 can stay on `^0.3`.
+- **`new Paystack()` without a key no longer throws.** It builds a keyless client; keyed calls throw `MissingSecretKeyException` instead.
+- **Requests time out after 30s** (10s to connect) instead of waiting forever. Pass `'timeout' => 0` to restore the old behaviour.
+- **Exception hierarchy:** `AuthenticationException`, `RateLimitException` and `ValidationException` now extend `ApiException` (still `PaystackException`), so `catch (ApiException $e)` also catches them. Their old constructors still work.
+- **Error messages:** 5xx errors carry Paystack's message (falling back to "Paystack is currently unavailable (HTTP 503).") instead of a fixed string, and 401 errors carry Paystack's message instead of "Invalid API key provided".
+- **`ClientInterface::getSecretKey()`** returns `?string`. Custom clients must call `PublicEndpoints::guard()` and never put the key in an exception.
+- **Failed `Response` data** no longer includes a `trace` entry.
+- **DTOs:** unknown enum values from Paystack (a new currency, channel or status) now become `null` instead of throwing `ValueError`; `BankDTO` and `CountryDTO` fields are nullable. `Channels` gains `APPLE_PAY`, `CAPITEC_PAY`, `PAYATTITUDE`.
+- **`Currency` matches the supported currencies table in Paystack's docs:** it gains `XOF`, which has no subunit, so `getBaseUnit()` now returns `?string` (`null` for XOF; XOF amounts are still sent multiplied by 100). USD's description is now "US Dollar". New `getTransactionMinimum()` returns the docs' minimum in the main unit (e.g. `50.00` for NGN).
+- **`Provider` matches the provider codes on Paystack's payment channels page:** it gains `ORANGE`, `WAVE`, `MPESA_OFFLINE`, `MPESA_TILL` and `SCAN_TO_PAY`. `VODAFONE` is now `TELECEL` and `AIRTEL_TIGO` is now `AT_AIRTEL`; the old names still work but are deprecated, and a case's `->name` now returns the new name. Paystack's bank list also includes banks in currencies and bank types its docs don't cover (Egypt's EGP banks, Rwanda's RWF banks, and the `bceao`, `bnr` and `iban` types); those banks still load, with `currency` or `type` set to `null`.
 
 ## Testing
 
