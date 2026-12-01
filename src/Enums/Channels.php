@@ -6,6 +6,10 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents the available payment channels on Paystack.
+ *
+ * Matches the `channels` list in Paystack's Initialize Transaction docs
+ * (https://paystack.com/docs/api/transaction/): card, bank, apple_pay, ussd, qr,
+ * mobile_money, bank_transfer, eft, capitec_pay and payattitude.
  */
 enum Channels: string
 {
@@ -16,6 +20,9 @@ enum Channels: string
     case MOBILE_MONEY = 'mobile_money';
     case BANK_TRANSFER = 'bank_transfer';
     case EFT = 'eft';
+    case APPLE_PAY = 'apple_pay';
+    case CAPITEC_PAY = 'capitec_pay';
+    case PAYATTITUDE = 'payattitude';
 
     /**
      * Get the list of the enum.

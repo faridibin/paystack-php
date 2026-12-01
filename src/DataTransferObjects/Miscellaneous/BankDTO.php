@@ -20,7 +20,8 @@ class BankDTO implements DataTransferObject
     /**
      * The currency of the bank
      *
-     * Null when Paystack returns a currency this SDK does not know yet.
+     * Null when the bank's currency is not in Paystack's documented currency list
+     * (the live bank list also has EGP and RWF banks).
      *
      * @var Currency|null $currency
      */
@@ -29,7 +30,8 @@ class BankDTO implements DataTransferObject
     /**
      * The type of bank
      *
-     * Null when Paystack returns a bank type this SDK does not know yet.
+     * Null when the bank type is not one BankType models (the live bank list also
+     * has bceao, bnr and iban banks).
      *
      * @var BankType|null $type
      */
