@@ -12,6 +12,13 @@ namespace Faridibin\Paystack\Exceptions;
  */
 class ConnectionException extends PaystackException
 {
+    /**
+     * ConnectionException constructor.
+     *
+     * @param string $message
+     * @param int $code
+     * @param array $errorsBag
+     */
     public function __construct(string $message = 'Could not connect to Paystack.', int $code = 0, array $errorsBag = [])
     {
         parent::__construct($message, $code, $errorsBag);

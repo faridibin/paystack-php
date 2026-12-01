@@ -41,6 +41,9 @@ interface CustomersInterface extends PaymentsInterface
      * List Customer.
      * List customers available on your integration.
      *
+     * @param int $perPage
+     * @param int $page
+     * @param array $optional
      * @return Response
      */
     public function list(int $perPage = 50, int $page = 1, array $optional = []): Response;

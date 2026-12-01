@@ -6,6 +6,8 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents the risk action applied to a customer.
+ *
+ * Matches the risk_action values in Paystack's docs (https://paystack.com/docs/api/customer/).
  */
 enum RiskAction: string
 {

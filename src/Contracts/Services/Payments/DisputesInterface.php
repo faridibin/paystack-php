@@ -86,6 +86,7 @@ interface DisputesInterface extends PaymentsInterface
      * @param string $message
      * @param int $refundAmount
      * @param string $filename
+     * @param array $optional
      * @return Response
      */
     public function resolveDispute(string $id, string $resolution, string $message, int $refundAmount, string $filename, array $optional = []): Response;

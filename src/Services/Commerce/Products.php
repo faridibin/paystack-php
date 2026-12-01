@@ -90,6 +90,9 @@ class Products implements ProductsInterface
      * List Products.
      * List products available on your integration.
      *
+     * @param int $perPage
+     * @param int $page
+     * @param array $optional
      * @return Response
      */
     public function listProducts(int $perPage = 50, int $page = 1, array $optional = []): Response

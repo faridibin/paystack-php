@@ -18,15 +18,16 @@ final class PublicEndpoints
 {
     /**
      * Method => path patterns. Paths are matched without their query string.
+     * In order: List Banks, List Countries, List States (AVS), Resolve Card BIN.
      *
      * @var array<string, list<string>>
      */
     private const PATTERNS = [
         'GET' => [
-            '#^/bank$#',                        // List Banks
-            '#^/country$#',                     // List Countries
-            '#^/address_verification/states$#', // List States (AVS)
-            '#^/decision/bin/[^/]+$#',          // Resolve Card BIN
+            '#^/bank$#',
+            '#^/country$#',
+            '#^/address_verification/states$#',
+            '#^/decision/bin/[^/]+$#',
         ],
     ];
 
@@ -44,6 +45,10 @@ final class PublicEndpoints
 
     /**
      * Determine whether the endpoint can be called without a secret key.
+     *
+     * @param string $method The HTTP method
+     * @param string $endpoint The API endpoint; any query string is ignored.
+     * @return bool
      */
     public static function allows(string $method, string $endpoint): bool
     {
@@ -62,6 +67,9 @@ final class PublicEndpoints
     /**
      * Throw if a keyed endpoint is about to be called without a secret key.
      *
+     * @param string $method The HTTP method
+     * @param string $endpoint The API endpoint
+     * @param string|null $secretKey The client's secret key, or null for a keyless client.
      * @throws MissingSecretKeyException
      */
     public static function guard(string $method, string $endpoint, ?string $secretKey): void

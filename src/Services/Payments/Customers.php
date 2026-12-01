@@ -122,6 +122,7 @@ class Customers implements CustomersInterface
      * Deactivate a customer on your integration
      *
      * @param string $identifier Customer's code, or email address
+     * @param RiskAction|string $riskAction The risk action to be applied
      * @return Response
      */
     public function setRiskStatus(string $identifier, RiskAction|string $riskAction = 'default'): Response

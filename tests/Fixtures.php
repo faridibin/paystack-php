@@ -8,10 +8,11 @@
  */
 final class Fixtures
 {
-    // -------------------------------------------------------------------------
-    // Transactions
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for an initialized transaction, as returned by POST /transaction/initialize.
+     *
+     * @return array
+     */
     public static function transactionInitialize(): array
     {
         return [
@@ -25,6 +26,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a single transaction, as returned by GET /transaction/verify/{reference}.
+     *
+     * @return array
+     */
     public static function transaction(): array
     {
         return [
@@ -77,6 +83,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of transactions, as returned by GET /transaction.
+     *
+     * @return array
+     */
     public static function transactionList(): array
     {
         return [
@@ -93,10 +104,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Customers
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single customer, as returned by POST /customer.
+     *
+     * @return array
+     */
     public static function customer(): array
     {
         return [
@@ -120,10 +132,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Plans
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single plan, as returned by POST /plan.
+     *
+     * @return array
+     */
     public static function plan(): array
     {
         return [
@@ -151,6 +164,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of plans, as returned by GET /plan.
+     *
+     * @return array
+     */
     public static function planList(): array
     {
         return [
@@ -161,10 +179,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Subscriptions
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single subscription, as returned by POST /subscription.
+     *
+     * @return array
+     */
     public static function subscription(): array
     {
         return [
@@ -191,6 +210,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of subscriptions, as returned by GET /subscription.
+     *
+     * @return array
+     */
     public static function subscriptionList(): array
     {
         return [
@@ -201,10 +225,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Transfer Recipients
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single transfer recipient, as returned by POST /transferrecipient.
+     *
+     * @return array
+     */
     public static function recipient(): array
     {
         return [
@@ -232,6 +257,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of transfer recipients, as returned by GET /transferrecipient.
+     *
+     * @return array
+     */
     public static function recipientList(): array
     {
         return [
@@ -242,10 +272,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Transfers
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single transfer awaiting OTP, as returned by POST /transfer.
+     *
+     * @return array
+     */
     public static function transfer(): array
     {
         return [
@@ -268,6 +299,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of transfers, as returned by GET /transfer.
+     *
+     * @return array
+     */
     public static function transferList(): array
     {
         return [
@@ -278,10 +314,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Balance
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for the integration balances, as returned by GET /balance.
+     *
+     * @return array
+     */
     public static function balance(): array
     {
         return [
@@ -293,10 +330,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Banks
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a list of banks, as returned by GET /bank.
+     *
+     * @return array
+     */
     public static function bankList(): array
     {
         return [
@@ -326,10 +364,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Countries
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a list of supported countries, as returned by GET /country.
+     *
+     * @return array
+     */
     public static function countryList(): array
     {
         return [
@@ -357,10 +396,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Dedicated Account
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single dedicated virtual account, as returned by POST /dedicated_account.
+     *
+     * @return array
+     */
     public static function dedicatedAccount(): array
     {
         return [
@@ -405,6 +445,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of dedicated virtual accounts, as returned by GET /dedicated_account.
+     *
+     * @return array
+     */
     public static function dedicatedAccountList(): array
     {
         return [
@@ -415,10 +460,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Subaccounts
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single subaccount, as returned by POST /subaccount.
+     *
+     * @return array
+     */
     public static function subaccount(): array
     {
         return [
@@ -448,6 +494,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of subaccounts, as returned by GET /subaccount.
+     *
+     * @return array
+     */
     public static function subaccountList(): array
     {
         return [
@@ -458,10 +509,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Settlements
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a paginated list of settlements, as returned by GET /settlement.
+     *
+     * @return array
+     */
     public static function settlementList(): array
     {
         return [
@@ -488,10 +540,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Disputes
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a paginated list of disputes, as returned by GET /dispute.
+     *
+     * @return array
+     */
     public static function disputeList(): array
     {
         return [
@@ -532,10 +585,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Refunds
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single refund, as returned by POST /refund.
+     *
+     * @return array
+     */
     public static function refund(): array
     {
         return [
@@ -560,10 +614,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Payment Requests
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single payment request, as returned by POST /paymentrequest.
+     *
+     * @return array
+     */
     public static function paymentRequest(): array
     {
         return [
@@ -602,10 +657,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Products
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single product, as returned by POST /product.
+     *
+     * @return array
+     */
     public static function product(): array
     {
         return [
@@ -634,6 +690,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of products, as returned by GET /product.
+     *
+     * @return array
+     */
     public static function productList(): array
     {
         return [
@@ -644,10 +705,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Payment Pages
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a single payment page, as returned by POST /page.
+     *
+     * @return array
+     */
     public static function paymentPage(): array
     {
         return [
@@ -675,6 +737,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a paginated list of payment pages, as returned by GET /page.
+     *
+     * @return array
+     */
     public static function paymentPageList(): array
     {
         return [
@@ -685,10 +752,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Charge
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a charge awaiting the card PIN, as returned by POST /charge.
+     *
+     * @return array
+     */
     public static function charge(): array
     {
         return [
@@ -705,10 +773,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Bulk Charges
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a queued bulk charge batch, as returned by POST /bulkcharge.
+     *
+     * @return array
+     */
     public static function bulkChargeBatch(): array
     {
         return [
@@ -727,10 +796,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Integration
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for the payment session timeout, as returned by GET /integration/payment_session_timeout.
+     *
+     * @return array
+     */
     public static function timeout(): array
     {
         return [
@@ -742,10 +812,11 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Verification
-    // -------------------------------------------------------------------------
-
+    /**
+     * Sample payload for a resolved bank account, as returned by GET /bank/resolve.
+     *
+     * @return array
+     */
     public static function resolvedAccount(): array
     {
         return [
@@ -759,6 +830,11 @@ final class Fixtures
         ];
     }
 
+    /**
+     * Sample payload for a resolved card BIN, as returned by GET /decision/bin/{bin}.
+     *
+     * @return array
+     */
     public static function resolvedCardBin(): array
     {
         return [
@@ -777,10 +853,12 @@ final class Fixtures
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // Generic success (used where the endpoint returns no meaningful data body)
-    // -------------------------------------------------------------------------
-
+    /**
+     * Generic success envelope for endpoints that return no meaningful data body.
+     *
+     * @param string $message The response message
+     * @return array
+     */
     public static function success(string $message = 'Request successful'): array
     {
         return [

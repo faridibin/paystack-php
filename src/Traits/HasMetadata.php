@@ -8,7 +8,7 @@ trait HasMetadata
 {
     /**
      * The metadata property
-     * 
+     *
      * @var array|null $metadata
      */
     public readonly ?array $metadata;
@@ -40,6 +40,8 @@ trait HasMetadata
 
     /**
      * Get metadata
+     *
+     * @return array|null
      */
     public function getMetadata(): ?array
     {

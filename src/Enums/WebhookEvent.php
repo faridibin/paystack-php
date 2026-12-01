@@ -78,6 +78,8 @@ enum WebhookEvent: string
 
     /**
      * Get all event values.
+     *
+     * @return array
      */
     public static function values(): array
     {

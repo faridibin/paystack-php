@@ -15,9 +15,13 @@ use Faridibin\Paystack\Exceptions\PaystackException;
 class Webhook
 {
     /**
-     * Paystack whitelisted IPs.
+     * The IP addresses Paystack sends webhooks from, as listed at
+     * https://paystack.com/docs/payments/webhooks/. Used when isIpWhitelisted()
+     * is not given a list of its own.
+     *
+     * @var list<string>
      */
-    private const PAYSTACK_WHITELISTED_IPS = [
+    public const PAYSTACK_WHITELISTED_IPS = [
         '52.31.139.75',
         '52.49.173.169',
         '52.214.14.220',
@@ -26,11 +30,11 @@ class Webhook
     /**
      * Validate the webhook signature.
      *
-     * @param string $payload
-     * @param string $signature
-     * @param string $secretKey
+     * @param string $payload The raw request body
+     * @param string $signature The X-Paystack-Signature header
+     * @param string $secretKey The secret key of the account the webhook is for
      * @return self
-     * @throws PaystackException
+     * @throws PaystackException When the key is empty or the signature does not match.
      */
     public static function validateSignature(string $payload, string $signature, #[\SensitiveParameter] string $secretKey): self
     {
@@ -40,7 +44,7 @@ class Webhook
 
         $expectedSignature = hash_hmac('sha512', $payload, $secretKey);
 
-        if (!hash_equals($signature, $expectedSignature)) {
+        if (!hash_equals($expectedSignature, $signature)) {
             throw new PaystackException('Invalid signature');
         }
 
@@ -48,18 +52,38 @@ class Webhook
     }
 
     /**
-     * Check if the IP is whitelisted.
+     * Check that the request came from one of Paystack's IP addresses.
      *
-     * @param string $ip
+     * Pass your own list to accept addresses Paystack announces before this
+     * package is updated. Null or an empty list uses PAYSTACK_WHITELISTED_IPS.
+     *
+     * @param string $ip The IP address the request came from
+     * @param array<string>|null $ips The allowed IP addresses
      * @return self
-     * @throws PaystackException
+     * @throws PaystackException When the IP is not in the list.
      */
-    public static function isIpWhitelisted(string $ip): self
+    public static function isIpWhitelisted(string $ip, ?array $ips = null): self
     {
-        if (!in_array($ip, self::PAYSTACK_WHITELISTED_IPS, true)) {
+        if (!in_array($ip, self::allowedIps($ips), true)) {
             throw new PaystackException('IP not whitelisted');
         }
 
         return new self();
+    }
+
+    /**
+     * The allowed IP addresses: the given list, trimmed, or Paystack's own.
+     *
+     * @param array<string>|null $ips The allowed IP addresses
+     * @return list<string>
+     */
+    private static function allowedIps(?array $ips): array
+    {
+        $ips = array_values(array_filter(
+            array_map(fn (mixed $ip): string => trim((string) $ip), $ips ?? []),
+            fn (string $ip): bool => $ip !== ''
+        ));
+
+        return $ips === [] ? self::PAYSTACK_WHITELISTED_IPS : $ips;
     }
 }

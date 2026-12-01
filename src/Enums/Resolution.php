@@ -6,6 +6,8 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents dispute resolution options.
+ *
+ * Matches the accepted resolution values in Paystack's docs (https://paystack.com/docs/api/dispute/).
  */
 enum Resolution: string
 {

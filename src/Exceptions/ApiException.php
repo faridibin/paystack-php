@@ -36,6 +36,7 @@ class ApiException extends PaystackException
      *
      * @param int $status The HTTP status code.
      * @param mixed $body The decoded response body (anything that is not an array is ignored).
+     * @return self
      */
     public static function fromResponse(int $status, mixed $body): self
     {
@@ -56,6 +57,8 @@ class ApiException extends PaystackException
 
     /**
      * The HTTP status code Paystack returned.
+     *
+     * @return int
      */
     public function getStatusCode(): int
     {
@@ -74,6 +77,8 @@ class ApiException extends PaystackException
 
     /**
      * Paystack's machine-readable error code (e.g. "invalid_params"), when present.
+     *
+     * @return string|null
      */
     public function getPaystackCode(): ?string
     {
@@ -84,6 +89,9 @@ class ApiException extends PaystackException
 
     /**
      * Fallback message when Paystack's body has none (e.g. an HTML 502 page).
+     *
+     * @param int $status The HTTP status code.
+     * @return string
      */
     private static function defaultMessage(int $status): string
     {

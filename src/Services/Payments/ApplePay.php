@@ -50,6 +50,9 @@ class ApplePay implements ApplePayInterface
      * List Domains
      * List all the domains you have registered for your Apple Pay integration.
      *
+     * @param bool $useCursor
+     * @param string $next
+     * @param string $previous
      * @return Response
      */
     public function listDomains(bool $useCursor = false, string $next = '', string $previous = ''): Response

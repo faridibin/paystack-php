@@ -47,9 +47,9 @@ interface TransfersInterface extends TransferInterface
      * List Transfers
      * List the transfers made on your integration.
      *
+     * @param string $recipient
      * @param int $perPage
      * @param int $page
-     * @param string $recipient
      * @param array $optional
      * @return Response
      */
@@ -76,27 +76,43 @@ interface TransfersInterface extends TransferInterface
     /**
      * Export Transfers
      * Export a list of transfers you made on your integration
+     *
+     * @param int $perPage
+     * @param int $page
+     * @param array $optional
+     * @return Response
      */
     public function exportTransfers(int $perPage = 50, int $page = 1, array $optional = []): Response;
 
     /**
      * Resend OTP for Transfer
      * Generates a new OTP and sends to customer
+     *
+     * @param string $transferCode
+     * @param string $reason
+     * @return Response
      */
     public function resendOtp(string $transferCode, string $reason): Response;
 
     /**
      * Disable OTP Requirement for Transfers
+     *
+     * @return Response
      */
     public function disableOtp(): Response;
 
     /**
      * Finalize Disabling of OTP Requirement for Transfers
+     *
+     * @param string $otp
+     * @return Response
      */
     public function disableOtpFinalize(string $otp): Response;
 
     /**
      * Enable OTP Requirement for Transfers
+     *
+     * @return Response
      */
     public function enableOtp(): Response;
 }

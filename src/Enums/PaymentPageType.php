@@ -6,6 +6,8 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents the types of Paystack payment pages.
+ *
+ * Matches the page type options in Paystack's docs (https://paystack.com/docs/api/page/).
  */
 enum PaymentPageType: string
 {

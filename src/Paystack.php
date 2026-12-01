@@ -64,6 +64,8 @@ final class Paystack implements PaystackInterface
 
     /**
      * The HTTP client this SDK instance sends requests through.
+     *
+     * @return ClientInterface
      */
     public function getClient(): ClientInterface
     {
@@ -72,6 +74,8 @@ final class Paystack implements PaystackInterface
 
     /**
      * Whether this instance has a secret key (keyless instances can only call public endpoints).
+     *
+     * @return bool
      */
     public function hasSecretKey(): bool
     {
@@ -84,6 +88,7 @@ final class Paystack implements PaystackInterface
      * In queued jobs, store an identifier (e.g. a workspace id) and build the
      * client inside handle().
      *
+     * @return array Never returns; always throws.
      * @throws LogicException
      */
     public function __serialize(): array

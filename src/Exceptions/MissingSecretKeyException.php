@@ -14,6 +14,14 @@ use Faridibin\Paystack\Support\PublicEndpoints;
  */
 class MissingSecretKeyException extends PaystackException
 {
+    /**
+     * Build the exception for a keyed endpoint called without a secret key.
+     * The message names the call and lists the endpoints that work without a key.
+     *
+     * @param string $method The HTTP method
+     * @param string $endpoint The API endpoint
+     * @return self
+     */
     public static function forEndpoint(string $method, string $endpoint): self
     {
         $call = strtoupper($method) . ' /' . ltrim((string) strtok($endpoint, '?'), '/');

@@ -25,6 +25,9 @@ interface PaymentPagesInterface extends CommerceInterface
      * List Payment Pages.
      * List payment pages available on your integration.
      *
+     * @param int $perPage
+     * @param int $page
+     * @param array $optional
      * @return Response
      */
     public function listPaymentPages(int $perPage = 50, int $page = 1, array $optional = []): Response;

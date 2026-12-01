@@ -6,7 +6,7 @@ namespace Faridibin\Paystack;
 
 use Faridibin\Paystack\Contracts\ClientInterface;
 use Faridibin\Paystack\Exceptions\{ApiException, ConnectionException, MissingSecretKeyException, PaystackException};
-use Faridibin\Paystack\Support\{ClientOptions, PublicEndpoints, Redactor, RetryPolicy};
+use Faridibin\Paystack\Support\{ClientOptions, PublicEndpoints, QueryString, Redactor, RetryPolicy};
 use GuzzleHttp\Client as GuzzleHttpClient;
 use GuzzleHttp\Exception\{ConnectException, GuzzleException};
 use GuzzleHttp\HandlerStack;
@@ -100,6 +100,8 @@ final class Client implements ClientInterface
 
     /**
      * Get the transport options in use.
+     *
+     * @return ClientOptions
      */
     public function getOptions(): ClientOptions
     {
@@ -109,6 +111,9 @@ final class Client implements ClientInterface
     /**
      * Send a request to the Paystack API.
      *
+     * @param string $method The HTTP method
+     * @param string $endpoint The API endpoint
+     * @param array $options Request options (Guzzle-style: `query`, `json`, `headers`)
      * @return array|PaystackException The decoded body, or the typed exception when the
      *                                 request failed and the `throw` option is off.
      *
@@ -118,6 +123,8 @@ final class Client implements ClientInterface
     public function send(string $method, string $endpoint, array $options = []): mixed
     {
         PublicEndpoints::guard($method, $endpoint, $this->secretKey);
+
+        $options = QueryString::withBooleans($options);
 
         if ($this->secretKey !== null) {
             $options['headers'] = ['Authorization' => 'Bearer ' . $this->secretKey] + ($options['headers'] ?? []);
@@ -165,6 +172,7 @@ final class Client implements ClientInterface
     /**
      * A client must never be serialized: the payload would contain the secret key.
      *
+     * @return array Never returns; always throws.
      * @throws LogicException
      */
     public function __serialize(): array
@@ -176,6 +184,9 @@ final class Client implements ClientInterface
 
     /**
      * Return or throw the exception, depending on the `throw` option.
+     *
+     * @param PaystackException $exception
+     * @return PaystackException
      */
     private function fail(PaystackException $exception): PaystackException
     {
@@ -188,6 +199,8 @@ final class Client implements ClientInterface
 
     /**
      * Guzzle retry decider; see RetryPolicy for what is safe to retry.
+     *
+     * @return callable
      */
     private function retryDecider(): callable
     {
@@ -206,6 +219,8 @@ final class Client implements ClientInterface
 
     /**
      * Guzzle retry delay, in milliseconds.
+     *
+     * @return callable
      */
     private function retryDelay(): callable
     {
@@ -214,6 +229,9 @@ final class Client implements ClientInterface
 
     /**
      * Treat a blank key as no key, so `Bearer ` is never sent.
+     *
+     * @param string|null $secretKey
+     * @return string|null The trimmed key, or null when blank.
      */
     private static function normalizeKey(#[\SensitiveParameter] ?string $secretKey): ?string
     {
@@ -227,6 +245,9 @@ final class Client implements ClientInterface
     /**
      * Drop query strings from URLs in transport error messages; they can hold
      * account numbers and other customer data.
+     *
+     * @param string $message
+     * @return string
      */
     private static function withoutQueryStrings(string $message): string
     {

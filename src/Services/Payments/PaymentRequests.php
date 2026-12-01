@@ -57,8 +57,8 @@ class PaymentRequests implements PaymentRequestsInterface
      * List the payment requests available on your integration
      *
      * @param string $customer Customer id or code
-     * @param string $status Payment request status (pending, completed, failed)
-     * @param string $currency Currency code (e.g., NGN, USD)
+     * @param Status|string $status Payment request status (pending, completed, failed)
+     * @param Currency|string $currency Currency code (e.g., NGN, USD)
      * @param bool $includeArchive Whether to include archived payment requests in the list (default: false)
      * @param int $perPage Number of records to return per page (default: 50)
      * @param int $page Page number to return (default: 1)

@@ -18,9 +18,12 @@ namespace Faridibin\Paystack\Support;
 final class RetryPolicy
 {
     /**
+     * Whether a failed request should be retried, per the policy above.
+     *
      * @param string   $method          HTTP method of the request.
      * @param int|null $status          Response status, or null when no response was received.
      * @param bool     $connectionError Whether the request failed before a response arrived.
+     * @return bool
      */
     public static function shouldRetry(string $method, ?int $status, bool $connectionError = false): bool
     {
@@ -37,6 +40,10 @@ final class RetryPolicy
 
     /**
      * Exponential backoff in milliseconds for the given retry (1-based).
+     *
+     * @param int $retry The retry number, starting at 1.
+     * @param int $baseDelay The delay before the first retry, in milliseconds.
+     * @return int
      */
     public static function delay(int $retry, int $baseDelay): int
     {

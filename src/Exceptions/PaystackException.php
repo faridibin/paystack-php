@@ -59,6 +59,8 @@ class PaystackException extends \Exception
     /**
      * Record which request failed. The query string is dropped.
      *
+     * @param string $method The HTTP method
+     * @param string $endpoint The API endpoint
      * @return static
      */
     public function withRequest(string $method, string $endpoint): static
@@ -71,6 +73,8 @@ class PaystackException extends \Exception
 
     /**
      * HTTP method of the request that failed, e.g. "POST".
+     *
+     * @return string|null
      */
     public function getMethod(): ?string
     {
@@ -79,6 +83,8 @@ class PaystackException extends \Exception
 
     /**
      * Path of the request that failed, e.g. "/transaction/initialize".
+     *
+     * @return string|null
      */
     public function getEndpoint(): ?string
     {

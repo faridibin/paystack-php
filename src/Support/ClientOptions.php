@@ -48,6 +48,7 @@ final class ClientOptions
      * Unknown keys are ignored, so a whole `config('paystack')` array can be passed in.
      *
      * @param array<string, mixed> $options
+     * @return self
      */
     public static function fromArray(array $options): self
     {

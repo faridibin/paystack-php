@@ -6,6 +6,8 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents the source of funds for a transfer.
+ *
+ * Paystack's transfer docs (https://paystack.com/docs/api/transfer/) allow "Only balance for now".
  */
 enum TransferSource: string
 {

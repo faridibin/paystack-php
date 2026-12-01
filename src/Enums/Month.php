@@ -35,7 +35,7 @@ enum Month: string
     /**
      * Check if a month is valid
      *
-     * @param string $month
+     * @param mixed $month
      * @return bool
      */
     public static function isValidMonth(mixed $month): bool

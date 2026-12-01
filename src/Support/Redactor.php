@@ -17,6 +17,12 @@ final class Redactor
         '/\bsk_(?:test|live)_[A-Za-z0-9]+/',
     ];
 
+    /**
+     * Replace secret keys and bearer tokens in the text with the mask.
+     *
+     * @param string $value
+     * @return string
+     */
     public static function redact(string $value): string
     {
         return (string) preg_replace(self::PATTERNS, self::MASK, $value);

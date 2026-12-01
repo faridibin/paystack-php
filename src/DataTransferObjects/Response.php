@@ -7,6 +7,7 @@ namespace Faridibin\Paystack\DataTransferObjects;
 use Exception;
 use Faridibin\Paystack\Contracts\DataTransferObjects\DataTransferObject;
 use Faridibin\Paystack\Exceptions\ApiException;
+use Faridibin\Paystack\Support\Hydrator;
 use Faridibin\Paystack\Support\Redactor;
 use Throwable;
 
@@ -54,6 +55,14 @@ class Response implements DataTransferObject
     protected ?Generic $meta = null;
 
     /**
+     * The decoded body exactly as Paystack sent it, or an empty array when the
+     * request failed before Paystack answered.
+     *
+     * @var array $raw
+     */
+    protected array $raw = [];
+
+    /**
      * The exception this response was built from, when the request failed.
      */
     protected ?Throwable $exception = null;
@@ -87,26 +96,50 @@ class Response implements DataTransferObject
     }
 
     /**
-     * Get an item from the collection by key.
+     * Get a field of the response data by key.
      *
-     * @param string $key
-     * @param mixed $default
+     * The DTO's value comes first, so enums are returned as their value and dates
+     * as ISO 8601 strings. A field the DTO does not declare, or whose value it
+     * could not read (e.g. a currency the docs do not list), is returned as
+     * Paystack sent it.
+     *
+     * @param string $key The field name, e.g. "reference"
+     * @param mixed $default Returned when the field is missing or null
      *
      * @return mixed
      */
     public function get(string $key, mixed $default = null): mixed
     {
-        if (!($this->data instanceof DataTransferObject)) {
-            return $default;
-        }
+        $data = $this->data instanceof DataTransferObject ? $this->data->toArray() : null;
 
-        $data = $this->data->toArray();
-
-        if (\array_key_exists($key, $data)) {
+        if ($data !== null && \array_key_exists($key, $data)) {
             return $data[$key];
         }
 
+        $raw = $this->raw['data'] ?? null;
+
+        if (\is_array($raw) && isset($raw[$key])) {
+            return $raw[$key];
+        }
+
+        if ($data === null) {
+            return $default;
+        }
+
         return $default instanceof \Closure ? $default(...$data) : $default;
+    }
+
+    /**
+     * Get the decoded body exactly as Paystack sent it: `status`, `message`,
+     * `data` and `meta`, including fields the DTOs do not declare.
+     *
+     * Empty when the request failed before Paystack answered.
+     *
+     * @return array
+     */
+    public function getRaw(): array
+    {
+        return $this->raw;
     }
 
     /**
@@ -149,6 +182,11 @@ class Response implements DataTransferObject
         return $this->message;
     }
 
+    /**
+     * Whether the response data is a collection of DTOs.
+     *
+     * @return bool
+     */
     public function isCollection(): bool
     {
         return $this->isCollection;
@@ -183,6 +221,7 @@ class Response implements DataTransferObject
      */
     private function handleResponse(array $response, ?string $dtoClass = null): void
     {
+        $this->raw = $response;
         $this->status = $response['status'] ?? false;
         $this->message = $response['message'] ?? '';
         $this->statusCode = $response['code'] ?? 200;
@@ -217,6 +256,8 @@ class Response implements DataTransferObject
 
     /**
      * Whether the request succeeded.
+     *
+     * @return bool
      */
     public function successful(): bool
     {
@@ -225,6 +266,8 @@ class Response implements DataTransferObject
 
     /**
      * Whether the request failed.
+     *
+     * @return bool
      */
     public function failed(): bool
     {
@@ -233,6 +276,8 @@ class Response implements DataTransferObject
 
     /**
      * The typed exception describing the failure, if any (e.g. AuthenticationException).
+     *
+     * @return Throwable|null
      */
     public function getException(): ?Throwable
     {
@@ -263,22 +308,31 @@ class Response implements DataTransferObject
     }
 
     /**
-     * Transform response data based on DTO class and collection status
+     * Transform response data based on DTO class and collection status.
      *
-     * @param array $data
-     * @param string|null $dtoClass
+     * A response marked as a collection whose data is a single object (not a
+     * list) is built as a single object, and isCollection() then returns false.
+     * Data that is not an array is returned as it is.
+     *
+     * @param mixed $data The `data` field Paystack sent
+     * @param string|null $dtoClass The DTO class, or null for a Generic
      * @return mixed
      */
-    private function transformData(array $data, ?string $dtoClass = null): mixed
+    private function transformData(mixed $data, ?string $dtoClass = null): mixed
     {
-        if (!$dtoClass || !class_exists($dtoClass)) {
-            return $this->isCollection
-                ? new Collection($data, Generic::class)
-                : new Generic($data);
+        if (!\is_array($data)) {
+            $this->isCollection = false;
+
+            return $data;
         }
 
-        return $this->isCollection
-            ? new Collection($data, $dtoClass)
-            : new $dtoClass(...$data);
+        $dtoClass = $dtoClass && class_exists($dtoClass) ? $dtoClass : Generic::class;
+        $this->isCollection = $this->isCollection && array_is_list($data);
+
+        if ($this->isCollection) {
+            return new Collection($data, $dtoClass);
+        }
+
+        return $dtoClass === Generic::class ? new Generic($data) : Hydrator::make($dtoClass, $data);
     }
 }

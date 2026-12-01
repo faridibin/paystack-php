@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Faridibin\Paystack\Traits;
 
-use DateTime;
+use DateTimeInterface;
 use BackedEnum;
 use ReflectionClass;
 use ReflectionProperty;
@@ -13,7 +13,14 @@ use Faridibin\Paystack\Contracts\DataTransferObjects\DataTransferObject;
 trait MapToArray
 {
     /**
-     * Convert the DTO to an array, excluding null values
+     * Convert the DTO to an array, excluding null values.
+     *
+     * Enums become their value, nested DTOs become arrays, and dates become
+     * ISO 8601 strings that keep their offset and milliseconds
+     * (e.g. "2024-05-01T12:00:00.000+00:00"), so they mean the same moment in any
+     * app timezone.
+     *
+     * @return array
      */
     public function toArray(): array
     {
@@ -35,7 +42,7 @@ trait MapToArray
             }
 
             $array[$name] = match (true) {
-                $value instanceof DateTime => $value->format('Y-m-d H:i:s'),
+                $value instanceof DateTimeInterface => $value->format(DateTimeInterface::RFC3339_EXTENDED),
                 $value instanceof BackedEnum => $value->value,
                 $value instanceof DataTransferObject => $value->toArray(),
                 default => $value
@@ -58,7 +65,10 @@ trait MapToArray
     }
 
     /**
-     * Recursively convert an array to an object
+     * Recursively convert an array to an object.
+     *
+     * Sequential arrays stay arrays, with each item converted; associative arrays
+     * become objects.
      *
      * @param array $array
      * @return \stdClass|array
@@ -69,13 +79,11 @@ trait MapToArray
 
         foreach ($array as $key => $value) {
             if (is_array($value)) {
-                // If it's a sequential array, keep it as array
                 if (array_keys($value) === range(0, count($value) - 1)) {
                     $object->$key = array_map(function ($item) {
                         return is_array($item) ? $this->arrayToObject($item) : $item;
                     }, $value);
                 } else {
-                    // If associative array, convert to object
                     $object->$key = $this->arrayToObject($value);
                 }
             } else {
