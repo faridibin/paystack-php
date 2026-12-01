@@ -437,6 +437,10 @@ Webhook::isIpWhitelisted($ip, explode(',', getenv('PAYSTACK_WEBHOOK_IPS') ?: '')
     - `RecipientType::KEPSS` and `BankType::KEPSS` return `['KES', 'USD']`, since Kenyan bank accounts can receive both. `BankType::MOBILE_MONEY_BUSINESS` returns `['KES']` (it was `['GHS', 'KES']`).
     - `WebhookEvent` gains `BANK_TRANSFER_REJECTED` (`bank.transfer.rejected`), sent when a Pay with Transfer or Pesalink payment is rejected.
 
+## Changelog
+
+Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Testing
 
 ```bash
