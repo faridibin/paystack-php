@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Faridibin\Paystack\DataTransferObjects\Health;
 
 use DateTime;
+use DateTimeInterface;
 use Faridibin\Paystack\Contracts\DataTransferObjects\DataTransferObject;
 
 /**
@@ -39,7 +40,7 @@ class HealthStatusDTO implements DataTransferObject
     }
 
     /**
-     * Convert the health status to an array
+     * Convert the health status to an array, with `updated_at` as an ISO 8601 string with its offset.
      *
      * @return array
      */
@@ -48,7 +49,7 @@ class HealthStatusDTO implements DataTransferObject
         return [
             'operational' => $this->operational,
             'status' => $this->status,
-            'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at->format(DateTimeInterface::RFC3339_EXTENDED),
             'description' => $this->description,
         ];
     }

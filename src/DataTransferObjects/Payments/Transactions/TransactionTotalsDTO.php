@@ -39,8 +39,9 @@ class TransactionTotalsDTO implements DataTransferObject
      * @param int|null $total_transactions
      * @param int|null $total_volume
      * @param int|null $pending_transfers
-     * @param array $total_volume_by_currency
-     * @param array $pending_transfers_by_currency
+     * @param array|null $total_volume_by_currency
+     * @param array|null $pending_transfers_by_currency
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $total_transactions = null,

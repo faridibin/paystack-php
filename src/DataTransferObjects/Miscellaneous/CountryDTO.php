@@ -34,6 +34,7 @@ class CountryDTO implements DataTransferObject
      * @param bool|null $can_go_live_automatically No longer returned by Paystack; kept for older payloads.
      * @param bool|null $active_for_dashboard_onboarding
      * @param array $relationships
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,

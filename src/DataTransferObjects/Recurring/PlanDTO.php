@@ -95,8 +95,6 @@ class PlanDTO implements DataTransferObject
      * @param string|null $description
      * @param int|null $amount
      * @param int|null $invoice_limit
-     * @param bool|null $send_invoices
-     * @param bool|null $send_sms
      * @param bool|null $hosted_page
      * @param string|null $hosted_page_url
      * @param string|null $hosted_page_summary
@@ -108,6 +106,11 @@ class PlanDTO implements DataTransferObject
      * @param int|null $subscriptions_count
      * @param int|null $active_subscriptions_count
      * @param int|null $total_revenue
+     * @param int|null $total_subscriptions
+     * @param int|null $active_subscriptions
+     * @param int|null $total_subscriptions_revenue
+     * @param int|bool|null $send_invoices
+     * @param int|bool|null $send_sms
      * @param array $subscriptions
      * @param array $pages
      * @param array $subscribers
@@ -117,6 +120,7 @@ class PlanDTO implements DataTransferObject
      * @param DateTime|string|null $updatedAt
      * @param DateTime|string|null $created_at
      * @param DateTime|string|null $updated_at
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,

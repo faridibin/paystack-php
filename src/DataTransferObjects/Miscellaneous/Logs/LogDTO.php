@@ -42,8 +42,8 @@ class LogDTO implements DataTransferObject
      * @param int|null $errors
      * @param bool|null $success
      * @param bool|null $mobile
-     * @param array $input
-     * @param DateTime|string|int|null $start_time
+     * @param array|null $input
+     * @param DateTime|string|int|null $start_time A date string, or a Unix timestamp (read as UTC)
      * @param mixed $history
      */
     public function __construct(
@@ -58,11 +58,12 @@ class LogDTO implements DataTransferObject
         DateTime|string|int|null $start_time = null,
         mixed $history = null
     ) {
-        if ($start_time && \is_int($start_time)) {
-            $start_time = date('Y-m-d H:i:s', $start_time);
-        }
-
-        $this->start_time = $start_time ? ($start_time instanceof DateTime ? $start_time : new DateTime($start_time)) : null;
+        $this->start_time = match (true) {
+            !$start_time => null,
+            $start_time instanceof DateTime => $start_time,
+            \is_int($start_time) => new DateTime('@' . $start_time),
+            default => new DateTime($start_time),
+        };
 
         $this->history = \is_array($history) ? new Collection($history, HistoryDTO::class) : $history;
     }
@@ -78,7 +79,9 @@ class LogDTO implements DataTransferObject
     }
 
     /**
-     * Get the end time of the transaction
+     * Get the end time of the transaction: the start time plus the time spent.
+     *
+     * Returns a new DateTime; start_time is not changed.
      *
      * @return DateTime|null
      */
@@ -88,7 +91,7 @@ class LogDTO implements DataTransferObject
             return null;
         }
 
-        return $this->start_time->modify("+{$this->time_spent} seconds");
+        return (clone $this->start_time)->modify("+{$this->time_spent} seconds");
     }
 
     /**

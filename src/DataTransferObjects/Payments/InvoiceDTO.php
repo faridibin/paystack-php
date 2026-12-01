@@ -13,6 +13,7 @@ use Faridibin\Paystack\DataTransferObjects\Recurring\SubscriptionDTO;
 use Faridibin\Paystack\Enums\Channels;
 use Faridibin\Paystack\Enums\Currency;
 use Faridibin\Paystack\Enums\Status;
+use Faridibin\Paystack\Support\Hydrator;
 use Faridibin\Paystack\Traits\HasMetadata;
 use Faridibin\Paystack\Traits\MapToArray;
 
@@ -155,7 +156,7 @@ class InvoiceDTO implements DataTransferObject
      * @param string|null $reference
      * @param string|null $description
      * @param string|null $receipt_number
-     * @param int|null $amount
+     * @param string|int|null $amount
      * @param int|null $requested_amount
      * @param string|null $message
      * @param string|null $gateway_response
@@ -206,6 +207,7 @@ class InvoiceDTO implements DataTransferObject
      * @param DateTime|string|null $paidAt
      * @param DateTime|string|null $nextNotification
      * @param DateTime|string|null $next_notification
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,
@@ -269,13 +271,13 @@ class InvoiceDTO implements DataTransferObject
 
         ...$args
     ) {
-        $this->authorization = is_array($authorization) ? new AuthorizationDTO(...$authorization) : $authorization;
-        $this->customer = is_array($customer) ? new CustomerDTO(...$customer) : $customer;
-        $this->subscription = is_array($subscription) ? new SubscriptionDTO(...$subscription) : $subscription;
-        $this->transaction = is_array($transaction) ? new TransactionDTO(...$transaction) : $transaction;
-        $this->plan = is_array($plan) ? new PlanDTO(...$plan) : $plan;
-        $this->subaccount = is_array($subaccount) ? new SubaccountDTO(...$subaccount) : $subaccount;
-        $this->log = is_array($log) ? new LogDTO(...$log) : $log;
+        $this->authorization = is_array($authorization) ? Hydrator::make(AuthorizationDTO::class, $authorization) : $authorization;
+        $this->customer = is_array($customer) ? Hydrator::make(CustomerDTO::class, $customer) : $customer;
+        $this->subscription = is_array($subscription) ? Hydrator::make(SubscriptionDTO::class, $subscription) : $subscription;
+        $this->transaction = is_array($transaction) ? Hydrator::make(TransactionDTO::class, $transaction) : $transaction;
+        $this->plan = is_array($plan) ? Hydrator::make(PlanDTO::class, $plan) : $plan;
+        $this->subaccount = is_array($subaccount) ? Hydrator::make(SubaccountDTO::class, $subaccount) : $subaccount;
+        $this->log = is_array($log) ? Hydrator::make(LogDTO::class, $log) : $log;
 
         $this->paid = !is_null($paid) ? (bool) $paid : null;
 

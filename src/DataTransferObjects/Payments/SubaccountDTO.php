@@ -78,6 +78,7 @@ class SubaccountDTO implements DataTransferObject
      * @param DateTime|string|null $updatedAt
      * @param DateTime|string|null $created_at
      * @param DateTime|string|null $updated_at
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,

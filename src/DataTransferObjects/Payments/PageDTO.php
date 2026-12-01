@@ -74,6 +74,7 @@ class PageDTO implements DataTransferObject
      * @param Currency|string|null $currency
      * @param DateTime|string|null $createdAt
      * @param DateTime|string|null $updatedAt
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,

@@ -43,19 +43,25 @@ class AuthorizationDTO implements DataTransferObject
     /**
      * The Authorization DTO constructor.
      *
-     * @param string $authorization_code
-     * @param string $bin
-     * @param string $last4
-     * @param string $exp_year
-     * @param string $card_type
-     * @param string $bank
-     * @param string $country_code
-     * @param string $brand
-     * @param string $signature
+     * @param string|null $authorization_code
+     * @param string|null $bin
+     * @param string|null $last4
+     * @param string|null $exp_year
+     * @param string|null $card_type
+     * @param string|null $bank
+     * @param string|null $country_code
+     * @param string|null $country_name
+     * @param string|null $mobile_money_number
+     * @param string|null $brand
+     * @param string|null $signature
      * @param string|null $account_name
+     * @param string|null $description
+     * @param string|null $receiver_bank
+     * @param string|null $receiver_bank_account_number
      * @param bool|int|null $reusable
      * @param Month|string|int|null $exp_month
      * @param Channels|string|null $channel
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?string $authorization_code = null,

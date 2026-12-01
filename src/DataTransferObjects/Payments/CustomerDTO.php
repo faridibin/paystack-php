@@ -40,30 +40,32 @@ class CustomerDTO implements DataTransferObject
 
     /**
      * The Customer DTO constructor.
-     * 
-     * @param int $id
-     * @param int $integration
-     * @param string $domain
-     * @param string $customer_code
-     * @param string $email
+     *
+     * @param int|null $id
+     * @param int|null $integration
+     * @param string|null $domain
+     * @param string|null $customer_code
+     * @param string|null $email
      * @param string|null $first_name
      * @param string|null $last_name
      * @param string|null $phone
-     * @param array $metadata
-     * @param string $risk_action
-     * @param array $transactions
-     * @param array $authorizations
-     * @param array $subscriptions
-     * @param array $total_transaction_value
+     * @param string|null $international_format_phone
+     * @param string|null $risk_action
      * @param int|null $total_transactions
-     * @param bool $identified
+     * @param bool|null $identified
      * @param mixed $identifications
      * @param mixed $dedicated_account
+     * @param array $total_transaction_value
+     * @param array $transactions
      * @param array $dedicated_accounts
-     * @param \DateTime|string $createdAt
-     * @param \DateTime|string $updatedAt
+     * @param array $authorizations
+     * @param array $subscriptions
+     * @param array|string|null $metadata
+     * @param DateTime|string|null $createdAt
+     * @param DateTime|string|null $updatedAt
      * @param \DateTime|string|null $created_at
      * @param \DateTime|string|null $updated_at
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,

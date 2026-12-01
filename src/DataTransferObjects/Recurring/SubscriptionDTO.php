@@ -11,6 +11,7 @@ use Faridibin\Paystack\DataTransferObjects\Payments\AuthorizationDTO;
 use Faridibin\Paystack\DataTransferObjects\Payments\CustomerDTO;
 use Faridibin\Paystack\DataTransferObjects\Payments\InvoiceDTO;
 use Faridibin\Paystack\Enums\Status;
+use Faridibin\Paystack\Support\Hydrator;
 use Faridibin\Paystack\Traits\HasMetadata;
 use Faridibin\Paystack\Traits\MapToArray;
 
@@ -124,9 +125,10 @@ class SubscriptionDTO implements DataTransferObject
      * @param int|null $invoice_limit
      * @param int|null $payments_count
      * @param string|null $cron_expression
-     * @param array $authorization
-     * @param array $customer
-     * @param array $plan
+     * @param string|null $easy_cron_id
+     * @param mixed $authorization
+     * @param mixed $customer
+     * @param mixed $plan
      * @param mixed $most_recent_invoice
      * @param mixed $invoices
      * @param mixed $invoices_history
@@ -139,6 +141,7 @@ class SubscriptionDTO implements DataTransferObject
      * @param DateTime|string|int|null $start
      * @param DateTime|string|null $cancelledAt
      * @param array|string|null $metadata
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,
@@ -173,10 +176,10 @@ class SubscriptionDTO implements DataTransferObject
 
         ...$args
     ) {
-        $this->authorization = is_array($authorization) ? new AuthorizationDTO(...$authorization) : $authorization;
-        $this->customer = is_array($customer) ? new CustomerDTO(...$customer) : $customer;
-        $this->plan = is_array($plan) ? new PlanDTO(...$plan) : $plan;
-        $this->most_recent_invoice = is_array($most_recent_invoice) ? new InvoiceDTO(...$most_recent_invoice) : $most_recent_invoice;
+        $this->authorization = is_array($authorization) ? Hydrator::make(AuthorizationDTO::class, $authorization) : $authorization;
+        $this->customer = is_array($customer) ? Hydrator::make(CustomerDTO::class, $customer) : $customer;
+        $this->plan = is_array($plan) ? Hydrator::make(PlanDTO::class, $plan) : $plan;
+        $this->most_recent_invoice = is_array($most_recent_invoice) ? Hydrator::make(InvoiceDTO::class, $most_recent_invoice) : $most_recent_invoice;
         $this->invoices = is_array($invoices) ? new Collection($invoices, InvoiceDTO::class) : $invoices;
         $this->invoices_history = is_array($invoices_history) ? new Collection($invoices_history, InvoiceDTO::class) : $invoices_history;
 

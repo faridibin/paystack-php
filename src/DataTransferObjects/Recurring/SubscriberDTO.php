@@ -36,13 +36,14 @@ class SubscriberDTO implements DataTransferObject
     /**
      * The subscriber DTO constructor.
      *
-     * @param string $customer_code
-     * @param string $customer_first_name
-     * @param string $customer_last_name
-     * @param string $customer_email
+     * @param string|null $customer_code
+     * @param string|null $customer_first_name
+     * @param string|null $customer_last_name
+     * @param string|null $customer_email
      * @param int|null $customer_total_amount_paid
-     * @param Currency|string $currency
-     * @param Status|string $subscription_status
+     * @param Currency|string|null $currency
+     * @param Status|string|null $subscription_status
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?string $customer_code = null,

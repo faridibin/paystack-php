@@ -14,6 +14,7 @@ use Faridibin\Paystack\DataTransferObjects\Recurring\PlanDTO;
 use Faridibin\Paystack\Enums\Channels;
 use Faridibin\Paystack\Enums\Currency;
 use Faridibin\Paystack\Enums\Status;
+use Faridibin\Paystack\Support\Hydrator;
 use Faridibin\Paystack\Traits\HasMetadata;
 use Faridibin\Paystack\Traits\MapToArray;
 
@@ -126,7 +127,7 @@ class TransactionDTO implements DataTransferObject
      * @param string|null $reference
      * @param string|null $receipt_number
      * @param int|null $order_id
-     * @param int|null $amount
+     * @param string|int|null $amount
      * @param int|null $requested_amount
      * @param int|null $fees
      * @param array|null $fees_split
@@ -155,6 +156,9 @@ class TransactionDTO implements DataTransferObject
      * @param DateTime|string|null $updated_at
      * @param DateTime|string|null $paidAt
      * @param DateTime|string|null $paid_at
+     * @param DateTime|string|null $transactionDate
+     * @param DateTime|string|null $transaction_date
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,
@@ -197,12 +201,12 @@ class TransactionDTO implements DataTransferObject
 
         ...$args
     ) {
-        $this->customer = is_array($customer) ? new CustomerDTO(...$customer) : $customer;
-        $this->authorization = is_array($authorization) ? new AuthorizationDTO(...$authorization) : $authorization;
-        $this->plan = is_array($plan) ? new PlanDTO(...$plan) : $plan;
-        $this->plan_object = is_array($plan_object) ? new PlanDTO(...$plan_object) : $plan_object;
-        $this->subaccount = is_array($subaccount) ? new SubaccountDTO(...$subaccount) : $subaccount;
-        $this->log = is_array($log) ? new LogDTO(...$log) : $log;
+        $this->customer = is_array($customer) ? Hydrator::make(CustomerDTO::class, $customer) : $customer;
+        $this->authorization = is_array($authorization) ? Hydrator::make(AuthorizationDTO::class, $authorization) : $authorization;
+        $this->plan = is_array($plan) ? Hydrator::make(PlanDTO::class, $plan) : $plan;
+        $this->plan_object = is_array($plan_object) ? Hydrator::make(PlanDTO::class, $plan_object) : $plan_object;
+        $this->subaccount = is_array($subaccount) ? Hydrator::make(SubaccountDTO::class, $subaccount) : $subaccount;
+        $this->log = is_array($log) ? Hydrator::make(LogDTO::class, $log) : $log;
 
 
         $this->status = $status instanceof Status

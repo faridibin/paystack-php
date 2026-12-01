@@ -54,22 +54,23 @@ class BankDTO implements DataTransferObject
     /**
      * The Bank DTO constructor.
      *
-     * @param int $id
-     * @param string $name
-     * @param string $slug
-     * @param string $code
-     * @param string $longcode
+     * @param int|null $id
+     * @param string|null $name
+     * @param string|null $slug
+     * @param string|null $code
+     * @param string|null $longcode
      * @param string|null $gateway
-     * @param string $country
-     * @param Currency|string $currency
-     * @param BankType|string $type
-     * @param bool $pay_with_bank
-     * @param bool $supports_transfer
-     * @param bool $available_for_direct_debit
-     * @param bool $active
-     * @param bool $is_deleted
-     * @param DateTime|string $createdAt
-     * @param DateTime|string $updatedAt
+     * @param string|null $country
+     * @param Currency|string|null $currency
+     * @param BankType|string|null $type
+     * @param bool|null $pay_with_bank
+     * @param bool|null $supports_transfer
+     * @param bool|null $available_for_direct_debit
+     * @param bool|null $active
+     * @param bool|null $is_deleted
+     * @param DateTime|string|null $createdAt
+     * @param DateTime|string|null $updatedAt
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      *
      * Every field is optional and unknown fields are absorbed by `...$args`, so a
      * new field or a new currency/bank type from Paystack cannot break listBanks().

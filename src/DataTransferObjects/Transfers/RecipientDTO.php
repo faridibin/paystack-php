@@ -52,6 +52,28 @@ class RecipientDTO implements DataTransferObject
 
     /**
      * The Recipient DTO constructor.
+     *
+     * @param int|null $id
+     * @param int|null $integration
+     * @param string|null $domain
+     * @param string|null $name
+     * @param string|null $description
+     * @param string|null $recipient_code
+     * @param bool|null $active
+     * @param string|null $recipient_account
+     * @param string|null $institution_code
+     * @param string|null $email
+     * @param bool|null $isDeleted
+     * @param bool|null $is_deleted Alias of $isDeleted, used by some endpoints.
+     * @param array $details
+     * @param RecipientType|string|null $type
+     * @param Currency|string|null $currency
+     * @param array|string|null $metadata
+     * @param DateTime|string|null $createdAt
+     * @param DateTime|string|null $updatedAt
+     * @param DateTime|string|null $created_at Alias of $createdAt.
+     * @param DateTime|string|null $updated_at Alias of $updatedAt.
+     * @param mixed ...$args Unknown fields from Paystack; ignored.
      */
     public function __construct(
         public readonly ?int $id = null,
