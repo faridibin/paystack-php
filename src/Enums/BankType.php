@@ -43,8 +43,8 @@ enum BankType: string
         return match ($this) {
             self::GHIPSS => ['GHS'],
             self::MOBILE_MONEY => ['GHS', 'KES'],
-            self::KEPSS => ['KES'],
-            self::MOBILE_MONEY_BUSINESS => ['GHS', 'KES'],
+            self::KEPSS => ['KES', 'USD'],
+            self::MOBILE_MONEY_BUSINESS => ['KES'],
             self::NUBAN => ['NGN'],
             self::BASA => ['ZAR'],
         };

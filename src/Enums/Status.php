@@ -12,6 +12,8 @@ namespace Faridibin\Paystack\Enums;
  * - subscriptions (https://paystack.com/docs/payments/subscriptions/)
  * - refunds (https://paystack.com/docs/payments/refunds/)
  * - disputes (https://paystack.com/docs/api/dispute/)
+ * - bulk charge batches: active, paused, complete (https://paystack.com/docs/api/bulk-charge/)
+ * - transfers awaiting an OTP: otp (https://paystack.com/docs/api/transfer/)
  * UNKNOWN is the SDK's own fallback for a status it can't parse.
  */
 enum Status: string
@@ -26,10 +28,8 @@ enum Status: string
     case PROCESSING = 'processing';
     case QUEUED = 'queued';
     case ABANDONED = 'abandoned';
-    case TIMEOUT = 'timeout';
     case CANCELLED = 'cancelled';
     case REVERSED = 'reversed';
-    case REFUNDED = 'refunded';
     case OTP = 'otp';
     case AWAITING_MERCHANT_FEEDBACK = 'awaiting-merchant-feedback';
     case AWAITING_BANK_FEEDBACK = 'awaiting-bank-feedback';

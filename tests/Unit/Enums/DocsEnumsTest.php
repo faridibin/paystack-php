@@ -5,6 +5,7 @@
  * is noted next to each list. Change a list only when Paystack's docs change.
  */
 
+use Faridibin\Paystack\Enums\BankType;
 use Faridibin\Paystack\Enums\Bearer;
 use Faridibin\Paystack\Enums\Interval;
 use Faridibin\Paystack\Enums\PaymentPageType;
@@ -48,10 +49,13 @@ it('matches the values in Paystack\'s docs', function (string $enum, array $docs
     'RiskAction' => [RiskAction::class, ['default', 'allow', 'deny']],
     // https://paystack.com/docs/api/transfer/ — source ("Only balance for now")
     'TransferSource' => [TransferSource::class, ['balance']],
-    // https://paystack.com/docs/transfers/creating-transfer-recipients/
-    'RecipientType' => [RecipientType::class, ['ghipss', 'mobile_money', 'kepss', 'nuban', 'basa', 'authorization']],
-    // https://paystack.com/docs/payments/webhooks/ — supported events
+    // https://paystack.com/docs/transfers/creating-transfer-recipients/ — types table,
+    // plus mobile_money_business from the Kenya section
+    'RecipientType' => [RecipientType::class, ['ghipss', 'mobile_money', 'mobile_money_business', 'kepss', 'nuban', 'basa', 'authorization']],
+    // https://paystack.com/docs/payments/webhooks/ — supported events, plus
+    // bank.transfer.rejected from https://paystack.com/docs/payments/payment-channels/
     'WebhookEvent' => [WebhookEvent::class, [
+        'bank.transfer.rejected',
         'customeridentification.failed', 'customeridentification.success',
         'charge.dispute.create', 'charge.dispute.remind', 'charge.dispute.resolve',
         'dedicatedaccount.assign.failed', 'dedicatedaccount.assign.success',
@@ -74,8 +78,38 @@ it('has every status in Paystack\'s docs', function (string $status) {
     'needs-attention', 'processed',
     // https://paystack.com/docs/api/dispute/ — dispute statuses
     'awaiting-merchant-feedback', 'awaiting-bank-feedback', 'resolved',
+    // https://paystack.com/docs/api/bulk-charge/ — batch statuses ("active, paused, or complete")
+    'paused', 'complete',
+    // https://paystack.com/docs/api/transfer/ — a transfer waiting for its OTP
+    'otp',
 ]);
+
+it('has no statuses beyond those in Paystack\'s docs', function () {
+    $documented = [
+        'abandoned', 'failed', 'ongoing', 'pending', 'processing', 'queued', 'reversed', 'success',
+        'active', 'non-renewing', 'attention', 'completed', 'cancelled',
+        'needs-attention', 'processed',
+        'awaiting-merchant-feedback', 'awaiting-bank-feedback', 'resolved',
+        'paused', 'complete', 'otp',
+        'unknown', // the SDK's own fallback
+    ];
+    sort($documented);
+
+    expect(enumValues(Status::class))->toBe($documented);
+});
+
+it('gives Kenyan account types the currencies in Paystack\'s docs', function () {
+    // https://paystack.com/docs/transfers/creating-transfer-recipients/
+    expect(BankType::KEPSS->getCurrencies())->toBe(['KES', 'USD'])
+        ->and(BankType::MOBILE_MONEY_BUSINESS->getCurrencies())->toBe(['KES'])
+        ->and(RecipientType::MOBILE_MONEY_BUSINESS->getCurrencies())->toBe(['KES']);
+});
 
 it('lets authorization recipients use every supported currency', function () {
     expect(RecipientType::AUTHORIZATION->getCurrencies())->toBe(['NGN', 'USD', 'GHS', 'ZAR', 'KES', 'XOF']);
+});
+
+it('lets Kenyan bank account recipients receive KES and USD', function () {
+    // https://paystack.com/docs/transfers/creating-transfer-recipients/ — "KES and USD bank accounts in Kenya"
+    expect(RecipientType::KEPSS->getCurrencies())->toBe(['KES', 'USD']);
 });

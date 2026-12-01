@@ -6,9 +6,15 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents all supported Paystack webhook event types.
+ *
+ * The supported events list in Paystack's webhook docs
+ * (https://paystack.com/docs/payments/webhooks/), plus bank.transfer.rejected,
+ * which the payment channels docs (https://paystack.com/docs/payments/payment-channels/)
+ * say to listen for with Pay with Transfer and Pesalink.
  */
 enum WebhookEvent: string
 {
+    case BANK_TRANSFER_REJECTED = 'bank.transfer.rejected';
     case CHARGE_DISPUTE_CREATE = 'charge.dispute.create';
     case CHARGE_DISPUTE_REMIND = 'charge.dispute.remind';
     case CHARGE_DISPUTE_RESOLVE = 'charge.dispute.resolve';
@@ -42,6 +48,7 @@ enum WebhookEvent: string
     public function description(): string
     {
         return match ($this) {
+            self::BANK_TRANSFER_REJECTED => 'A customer\'s bank transfer was rejected: they sent an incorrect amount or were flagged by fraud checks.',
             self::CHARGE_DISPUTE_CREATE => 'A dispute was logged against your business.',
             self::CHARGE_DISPUTE_REMIND => 'A logged dispute has not been resolved.',
             self::CHARGE_DISPUTE_RESOLVE => 'A dispute has been resolved.',

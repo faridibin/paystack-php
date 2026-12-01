@@ -398,8 +398,11 @@ Paystack sends webhooks only from these IP addresses:
 - **Other enums now match Paystack's docs:**
     - `Interval::HOURLY` is removed; the docs' plan intervals start at daily. A plan Paystack returns as `hourly` now loads with `interval` set to `null`.
     - `Reason::DISABLE_OTP` is removed; the docs allow only `resend_otp` or `transfer`.
-    - `Status` gains `ATTENTION` and `COMPLETED` (subscriptions) and `NEEDS_ATTENTION` and `PROCESSED` (refunds).
+    - `Status` gains `ATTENTION` and `COMPLETED` (subscriptions) and `NEEDS_ATTENTION` and `PROCESSED` (refunds). `Status::TIMEOUT` and `Status::REFUNDED` are removed; neither appears in the docs.
+    - `RecipientType` gains `MOBILE_MONEY_BUSINESS` (M-PESA Paybill and Till numbers in Kenya, KES).
     - `RecipientType::AUTHORIZATION->getCurrencies()` returns every supported currency (now including XOF), since the docs say "All".
+    - `RecipientType::KEPSS` and `BankType::KEPSS` return `['KES', 'USD']`, since Kenyan bank accounts can receive both. `BankType::MOBILE_MONEY_BUSINESS` returns `['KES']` (it was `['GHS', 'KES']`).
+    - `WebhookEvent` gains `BANK_TRANSFER_REJECTED` (`bank.transfer.rejected`), sent when a Pay with Transfer or Pesalink payment is rejected.
 
 ## Testing
 
