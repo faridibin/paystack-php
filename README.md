@@ -393,8 +393,13 @@ Paystack sends webhooks only from these IP addresses:
 - **`ClientInterface::getSecretKey()`** returns `?string`. Custom clients must call `PublicEndpoints::guard()` and never put the key in an exception.
 - **Failed `Response` data** no longer includes a `trace` entry.
 - **DTOs:** unknown enum values from Paystack (a new currency, channel or status) now become `null` instead of throwing `ValueError`; `BankDTO` and `CountryDTO` fields are nullable. `Channels` gains `APPLE_PAY`, `CAPITEC_PAY`, `PAYATTITUDE`.
-- **`Currency` matches the supported currencies table in Paystack's docs:** it gains `XOF`, which has no subunit, so `getBaseUnit()` now returns `?string` (`null` for XOF; XOF amounts are still sent multiplied by 100). USD's description is now "US Dollar". New `getTransactionMinimum()` returns the docs' minimum in the main unit (e.g. `50.00` for NGN).
-- **`Provider` matches the provider codes on Paystack's payment channels page:** it gains `ORANGE`, `WAVE`, `MPESA_OFFLINE`, `MPESA_TILL` and `SCAN_TO_PAY`. `VODAFONE` is now `TELECEL` and `AIRTEL_TIGO` is now `AT_AIRTEL`; the old names still work but are deprecated, and a case's `->name` now returns the new name. Paystack's bank list also includes banks in currencies and bank types its docs don't cover (Egypt's EGP banks, Rwanda's RWF banks, and the `bceao`, `bnr` and `iban` types); those banks still load, with `currency` or `type` set to `null`.
+- **`Currency` matches the supported currencies table in Paystack's docs:** it gains `XOF`, which has no subunit, so `getBaseUnit()` now returns `?string` (`null` for XOF; XOF amounts are still sent multiplied by 100). USD's description is now "US Dollar". New `getTransactionMinimum()` returns the docs' minimum in the main unit (e.g. `50.00` for NGN). Paystack's bank list also includes banks in currencies and bank types its docs don't cover (Egypt's EGP banks, Rwanda's RWF banks, and the `bceao`, `bnr` and `iban` types); those banks still load, with `currency` or `type` set to `null`.
+- **`Provider` matches the provider codes on Paystack's payment channels page:** it gains `ORANGE`, `WAVE`, `MPESA_OFFLINE`, `MPESA_TILL` and `SCAN_TO_PAY`. `VODAFONE` is now `TELECEL` and `AIRTEL_TIGO` is now `AT_AIRTEL`; the old names still work but are deprecated, and a case's `->name` now returns the new name.
+- **Other enums now match Paystack's docs:**
+    - `Interval::HOURLY` is removed; the docs' plan intervals start at daily. A plan Paystack returns as `hourly` now loads with `interval` set to `null`.
+    - `Reason::DISABLE_OTP` is removed; the docs allow only `resend_otp` or `transfer`.
+    - `Status` gains `ATTENTION` and `COMPLETED` (subscriptions) and `NEEDS_ATTENTION` and `PROCESSED` (refunds).
+    - `RecipientType::AUTHORIZATION->getCurrencies()` returns every supported currency (now including XOF), since the docs say "All".
 
 ## Testing
 
