@@ -8,10 +8,13 @@ use Carbon\Carbon;
 
 /**
  * Represents time intervals used for subscription billing.
+ *
+ * Matches the valid plan intervals in Paystack's docs
+ * (https://paystack.com/docs/api/plan/): daily, weekly, monthly, quarterly,
+ * biannually (every 6 months) and annually.
  */
 enum Interval: string
 {
-    case HOURLY = 'hourly';
     case DAILY = 'daily';
     case WEEKLY = 'weekly';
     case MONTHLY = 'monthly';
@@ -27,7 +30,6 @@ enum Interval: string
     public function getTimeUnit(): string
     {
         return match ($this) {
-            self::HOURLY => 'hour',
             self::DAILY => 'day',
             self::WEEKLY => 'week',
             self::MONTHLY => 'month',
@@ -45,7 +47,6 @@ enum Interval: string
     public function calculateNextDate(Carbon $date): Carbon
     {
         return match ($this) {
-            self::HOURLY => $date->copy()->addHour(),
             self::DAILY => $date->copy()->addDay(),
             self::WEEKLY => $date->copy()->addWeek(),
             self::MONTHLY => $date->copy()->addMonth(),

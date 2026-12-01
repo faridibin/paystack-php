@@ -6,6 +6,13 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents the various statuses across Paystack transactions and resources.
+ *
+ * Covers every status in Paystack's docs status tables:
+ * - transactions (https://paystack.com/docs/payments/verify-payments/)
+ * - subscriptions (https://paystack.com/docs/payments/subscriptions/)
+ * - refunds (https://paystack.com/docs/payments/refunds/)
+ * - disputes (https://paystack.com/docs/api/dispute/)
+ * UNKNOWN is the SDK's own fallback for a status it can't parse.
  */
 enum Status: string
 {
@@ -28,6 +35,10 @@ enum Status: string
     case AWAITING_BANK_FEEDBACK = 'awaiting-bank-feedback';
     case RESOLVED = 'resolved';
     case NON_RENEWING = 'non-renewing';
+    case ATTENTION = 'attention';
+    case COMPLETED = 'completed';
+    case NEEDS_ATTENTION = 'needs-attention';
+    case PROCESSED = 'processed';
     case UNKNOWN = 'unknown';
 
     /**

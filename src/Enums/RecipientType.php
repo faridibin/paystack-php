@@ -6,6 +6,9 @@ namespace Faridibin\Paystack\Enums;
 
 /**
  * Represents the types of transfer recipients.
+ *
+ * Matches the recipient types table in Paystack's docs
+ * (https://paystack.com/docs/transfers/creating-transfer-recipients/).
  */
 enum RecipientType: string
 {
@@ -46,7 +49,10 @@ enum RecipientType: string
             self::KEPSS => ['KES'],
             self::NUBAN => ['NGN'],
             self::BASA => ['ZAR'],
-            self::AUTHORIZATION => ['NGN', 'GHS', 'KES', 'ZAR', 'USD'],
+            self::AUTHORIZATION => array_map(
+                fn (Currency $currency) => $currency->value,
+                Currency::cases()
+            ),
         };
     }
 }
