@@ -5,14 +5,25 @@ declare(strict_types=1);
 namespace Faridibin\Paystack;
 
 use Faridibin\Paystack\Contracts\ClientInterface;
-use Faridibin\Paystack\Exceptions\{AuthenticationException, ApiException, PaystackException, RateLimitException};
+use Faridibin\Paystack\Exceptions\{ApiException, ConnectionException, MissingSecretKeyException, PaystackException};
+use Faridibin\Paystack\Support\{ClientOptions, PublicEndpoints, Redactor, RetryPolicy};
 use GuzzleHttp\Client as GuzzleHttpClient;
-use GuzzleHttp\Exception\{ClientException, ServerException, GuzzleException};
+use GuzzleHttp\Exception\{ConnectException, GuzzleException};
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use LogicException;
+use Psr\Http\Message\{RequestInterface, ResponseInterface};
 
 /**
  * HTTP client for communicating with the Paystack REST API.
  *
- * Wraps GuzzleHttp and translates HTTP errors into typed Paystack exceptions.
+ * Wraps Guzzle and translates HTTP errors into typed Paystack exceptions. By
+ * default a failed request returns the exception (which services wrap in a failed
+ * Response); set the `throw` option to throw it instead.
+ *
+ * A client may be created without a secret key: only the endpoints listed in
+ * PublicEndpoints can then be called, anything else throws
+ * MissingSecretKeyException before a request is sent.
  *
  * @see \Faridibin\Paystack\Contracts\ClientInterface
  */
@@ -26,66 +37,199 @@ final class Client implements ClientInterface
     private GuzzleHttpClient $client;
 
     /**
+     * The secret key, or null for a keyless client.
+     */
+    private readonly ?string $secretKey;
+
+    /**
+     * Transport options.
+     */
+    private readonly ClientOptions $options;
+
+    /**
      * Client constructor.
      *
-     * @param string $secretKey
-     * @param string $baseUrl
+     * @param string|null $secretKey Paystack secret key. Null (or blank) creates a keyless client.
+     * @param string $baseUrl Paystack API base URL. A `base_url` entry in $options takes precedence.
+     * @param ClientOptions|array $options ClientOptions, or an array with any of: base_url, timeout,
+     *                                     connect_timeout, retries, retry_delay, throw, handler
+     *                                     (a Guzzle handler, mainly for tests).
      */
     public function __construct(
-        private readonly string $secretKey,
-        private readonly string $baseUrl = 'https://api.paystack.co'
+        #[\SensitiveParameter] ?string $secretKey = null,
+        string $baseUrl = ClientOptions::DEFAULT_BASE_URL,
+        ClientOptions|array $options = [],
     ) {
+        $this->secretKey = self::normalizeKey($secretKey);
+
+        $handler = \is_array($options) ? ($options['handler'] ?? null) : null;
+
+        $this->options = $options instanceof ClientOptions
+            ? $options
+            : ClientOptions::fromArray($options + ['base_url' => $baseUrl]);
+
+        $stack = HandlerStack::create($handler);
+
+        if ($this->options->retries > 0) {
+            $stack->push(Middleware::retry($this->retryDecider(), $this->retryDelay()), 'paystack_retry');
+        }
+
         $this->client = new GuzzleHttpClient([
-            'base_uri' => $this->baseUrl,
+            'base_uri' => $this->options->baseUrl,
+            'handler' => $stack,
             'headers' => [
-                'Authorization' => "Bearer {$this->secretKey}",
                 'Content-Type' => 'application/json',
-                'Accept' => 'application/json'
+                'Accept' => 'application/json',
             ],
-            'http_errors' => true,
-            'verify' => true
+            'http_errors' => false,
+            'timeout' => $this->options->timeout,
+            'connect_timeout' => $this->options->connectTimeout,
+            'verify' => true,
         ]);
     }
 
     /**
-     * Get the secret key
+     * Get the secret key, or null for a keyless client.
      *
-     * @return string
+     * @return string|null
      */
-    public function getSecretKey(): string
+    public function getSecretKey(): ?string
     {
         return $this->secretKey;
     }
 
     /**
-     * Send a request to the Paystack API
+     * Get the transport options in use.
+     */
+    public function getOptions(): ClientOptions
+    {
+        return $this->options;
+    }
+
+    /**
+     * Send a request to the Paystack API.
      *
-     * @return mixed
+     * @return array|PaystackException The decoded body, or the typed exception when the
+     *                                 request failed and the `throw` option is off.
+     *
+     * @throws MissingSecretKeyException When a keyed endpoint is called without a secret key.
+     * @throws PaystackException When the request failed and the `throw` option is on.
      */
     public function send(string $method, string $endpoint, array $options = []): mixed
     {
+        PublicEndpoints::guard($method, $endpoint, $this->secretKey);
+
+        if ($this->secretKey !== null) {
+            $options['headers'] = ['Authorization' => 'Bearer ' . $this->secretKey] + ($options['headers'] ?? []);
+        }
+
         try {
             $response = $this->client->request($method, $endpoint, $options);
-
-            return json_decode($response->getBody()->getContents(), true);
-        } catch (ClientException $e) {
-            $response = $e->getResponse();
-            $body = json_decode($response->getBody()->getContents(), true);
-
-            return match ($response->getStatusCode()) {
-                401 => new AuthenticationException(),
-                429 => new RateLimitException(errorsBag: $body),
-                default => new ApiException(
-                    $body['message'] ?? $e->getMessage(),
-                    $response->getStatusCode(),
-                    $body
-                )
-            };
-        } catch (ServerException | GuzzleException $e) {
-            return match (true) {
-                $e instanceof ServerException => new PaystackException('Paystack is currently unavailable', 500),
-                default => new PaystackException($e->getMessage(), $e->getCode())
-            };
+        } catch (GuzzleException $e) {
+            return $this->fail(
+                (new ConnectionException('Could not connect to Paystack: ' . self::withoutQueryStrings($e->getMessage())))
+                    ->withRequest($method, $endpoint)
+            );
         }
+
+        $status = $response->getStatusCode();
+        $body = json_decode((string) $response->getBody(), true);
+
+        if ($status >= 400) {
+            return $this->fail(ApiException::fromResponse($status, $body)->withRequest($method, $endpoint));
+        }
+
+        if (!\is_array($body)) {
+            return $this->fail(
+                (new ApiException("Paystack returned a response that is not valid JSON (HTTP {$status}).", $status))
+                    ->withRequest($method, $endpoint)
+            );
+        }
+
+        return $body;
+    }
+
+    /**
+     * Keep the secret key out of var_dump(), dd() and print_r().
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'secretKey' => $this->secretKey === null ? null : Redactor::MASK,
+            'options' => $this->options,
+        ];
+    }
+
+    /**
+     * A client must never be serialized: the payload would contain the secret key.
+     *
+     * @throws LogicException
+     */
+    public function __serialize(): array
+    {
+        throw new LogicException(
+            "A Paystack client cannot be serialized because it holds a secret key. Store an identifier instead (e.g. a workspace id) and build the client where it is used."
+        );
+    }
+
+    /**
+     * Return or throw the exception, depending on the `throw` option.
+     */
+    private function fail(PaystackException $exception): PaystackException
+    {
+        if ($this->options->throw) {
+            throw $exception;
+        }
+
+        return $exception;
+    }
+
+    /**
+     * Guzzle retry decider; see RetryPolicy for what is safe to retry.
+     */
+    private function retryDecider(): callable
+    {
+        return function (int $retries, RequestInterface $request, ?ResponseInterface $response = null, mixed $exception = null): bool {
+            if ($retries >= $this->options->retries) {
+                return false;
+            }
+
+            return RetryPolicy::shouldRetry(
+                $request->getMethod(),
+                $response?->getStatusCode(),
+                $exception instanceof ConnectException,
+            );
+        };
+    }
+
+    /**
+     * Guzzle retry delay, in milliseconds.
+     */
+    private function retryDelay(): callable
+    {
+        return fn (int $retries): int => RetryPolicy::delay($retries, $this->options->retryDelay);
+    }
+
+    /**
+     * Treat a blank key as no key, so `Bearer ` is never sent.
+     */
+    private static function normalizeKey(#[\SensitiveParameter] ?string $secretKey): ?string
+    {
+        if ($secretKey === null || trim($secretKey) === '') {
+            return null;
+        }
+
+        return trim($secretKey);
+    }
+
+    /**
+     * Drop query strings from URLs in transport error messages; they can hold
+     * account numbers and other customer data.
+     */
+    private static function withoutQueryStrings(string $message): string
+    {
+        return (string) preg_replace('#(https?://[^\s?]+)\?\S*#', '$1', $message);
     }
 }

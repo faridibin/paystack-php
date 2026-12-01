@@ -32,7 +32,7 @@ class Webhook
      * @return self
      * @throws PaystackException
      */
-    public static function validateSignature(string $payload, string $signature, string $secretKey): self
+    public static function validateSignature(string $payload, string $signature, #[\SensitiveParameter] string $secretKey): self
     {
         if (empty($secretKey)) {
             throw new PaystackException('No secret key provided');

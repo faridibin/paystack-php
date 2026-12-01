@@ -6,6 +6,9 @@ namespace Faridibin\Paystack\DataTransferObjects;
 
 use Exception;
 use Faridibin\Paystack\Contracts\DataTransferObjects\DataTransferObject;
+use Faridibin\Paystack\Exceptions\ApiException;
+use Faridibin\Paystack\Support\Redactor;
+use Throwable;
 
 /**
  * Represents a Paystack API response, wrapping the raw HTTP response data.
@@ -41,7 +44,7 @@ class Response implements DataTransferObject
      *
      * @var mixed $data
      */
-    protected mixed $data;
+    protected mixed $data = null;
 
     /**
      * The meta property of the response
@@ -49,6 +52,11 @@ class Response implements DataTransferObject
      * @var ?Generic $meta
      */
     protected ?Generic $meta = null;
+
+    /**
+     * The exception this response was built from, when the request failed.
+     */
+    protected ?Throwable $exception = null;
 
     /**
      * The Response DTO constructor.
@@ -196,16 +204,62 @@ class Response implements DataTransferObject
      */
     private function handleException(Exception $exception): void
     {
+        $this->exception = $exception;
         $this->status = false;
         $this->statusCode = $exception->getCode() ?: 500;
-        $this->message = $exception->getMessage();
-
+        $this->message = Redactor::redact($exception->getMessage());
         $this->data = new Generic([
-            'error' => $exception->getMessage(),
+            'error' => $this->message,
             'file' => $exception->getFile(),
             'line' => $exception->getLine(),
-            'trace' => $exception->getTraceAsString()
         ]);
+    }
+
+    /**
+     * Whether the request succeeded.
+     */
+    public function successful(): bool
+    {
+        return $this->status;
+    }
+
+    /**
+     * Whether the request failed.
+     */
+    public function failed(): bool
+    {
+        return !$this->status;
+    }
+
+    /**
+     * The typed exception describing the failure, if any (e.g. AuthenticationException).
+     */
+    public function getException(): ?Throwable
+    {
+        return $this->exception;
+    }
+
+    /**
+     * Throw the typed exception if the request failed; return the response otherwise.
+     *
+     * @return static
+     * @throws Throwable
+     */
+    public function throw(): static
+    {
+        if ($this->exception !== null) {
+            throw $this->exception;
+        }
+
+        if ($this->status === false) {
+            throw new ApiException(
+                $this->message !== '' ? $this->message : 'Paystack request failed.',
+                $this->statusCode,
+                ['status' => false, 'message' => $this->message],
+            );
+        }
+
+        return $this;
     }
 
     /**

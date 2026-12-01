@@ -72,6 +72,21 @@ enum Month: string
     }
 
     /**
+     * Like fromValue(), but returns null instead of throwing for an unrecognised value.
+     *
+     * @param int|string $value
+     * @return static|null
+     */
+    public static function tryFromValue(int|string $value): ?static
+    {
+        try {
+            return self::fromValue($value);
+        } catch (\ValueError) {
+            return null;
+        }
+    }
+
+    /**
      * Convert month to string
      *
      * @return string
