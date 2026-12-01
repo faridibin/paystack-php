@@ -23,14 +23,14 @@ class PlanDTO implements DataTransferObject
 
     /**
      * The send invoices status
-     * 
+     *
      * @var bool $send_invoices
      */
     public readonly bool|null $send_invoices;
 
     /**
      * The send sms status
-     * 
+     *
      * @var bool $send_sms
      */
     public readonly bool|null $send_sms;
@@ -165,11 +165,11 @@ class PlanDTO implements DataTransferObject
 
         $this->currency = $currency instanceof Currency
             ? $currency
-            : (is_string($currency) && $currency !== '' ? Currency::from($currency) : null);
+            : (is_string($currency) && $currency !== '' ? Currency::tryFrom($currency) : null);
 
         $this->interval = $interval instanceof Interval
             ? $interval
-            : (is_string($interval) && $interval !== '' ? Interval::from($interval) : null);
+            : (is_string($interval) && $interval !== '' ? Interval::tryFrom($interval) : null);
 
         $createdAt ??= $created_at;
         $updatedAt ??= $updated_at;

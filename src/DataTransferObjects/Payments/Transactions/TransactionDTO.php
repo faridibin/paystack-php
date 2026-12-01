@@ -207,15 +207,15 @@ class TransactionDTO implements DataTransferObject
 
         $this->status = $status instanceof Status
             ? $status
-            : (is_string($status) && $status !== '' ? Status::from($status) : null);
+            : (is_string($status) && $status !== '' ? Status::tryFrom($status) : null);
 
         $this->channel = $channel instanceof Channels
             ? $channel
-            : (is_string($channel) && $channel !== '' ? Channels::from($channel) : null);
+            : (is_string($channel) && $channel !== '' ? Channels::tryFrom($channel) : null);
 
         $this->currency = $currency instanceof Currency
             ? $currency
-            : (is_string($currency) && $currency !== '' ? Currency::from($currency) : null);
+            : (is_string($currency) && $currency !== '' ? Currency::tryFrom($currency) : null);
 
         $createdAt = $createdAt ?? $created_at;
         $updatedAt = $updatedAt ?? $updated_at;

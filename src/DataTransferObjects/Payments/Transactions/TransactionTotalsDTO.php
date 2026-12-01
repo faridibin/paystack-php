@@ -54,7 +54,7 @@ class TransactionTotalsDTO implements DataTransferObject
         $this->total_volume_by_currency = new Collection(
             array_map(
                 fn(array $item): array => [
-                    'currency' => Currency::from($item['currency']),
+                    'currency' => Currency::tryFrom((string) ($item['currency'] ?? '')) ?? ($item['currency'] ?? null),
                     'amount' => (int) $item['amount']
                 ],
                 $total_volume_by_currency ?? []
@@ -64,7 +64,7 @@ class TransactionTotalsDTO implements DataTransferObject
         $this->pending_transfers_by_currency = new Collection(
             array_map(
                 fn(array $item): array => [
-                    'currency' => Currency::from($item['currency']),
+                    'currency' => Currency::tryFrom((string) ($item['currency'] ?? '')) ?? ($item['currency'] ?? null),
                     'amount' => (int) $item['amount']
                 ],
                 $pending_transfers_by_currency ?? []

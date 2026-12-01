@@ -73,7 +73,7 @@ class PageDTO implements DataTransferObject
      * @param PaymentPageType|string|null $type
      * @param Currency|string|null $currency
      * @param DateTime|string|null $createdAt
-     * @param DateTime|string|null $updatedAt 
+     * @param DateTime|string|null $updatedAt
      */
     public function __construct(
         public readonly ?int $id = null,
@@ -103,11 +103,11 @@ class PageDTO implements DataTransferObject
     ) {
         $this->type = $type instanceof PaymentPageType
             ? $type
-            : (is_string($type) && $type !== '' ? PaymentPageType::from($type) : null);
+            : (is_string($type) && $type !== '' ? PaymentPageType::tryFrom($type) : null);
 
         $this->currency = $currency instanceof Currency
             ? $currency
-            : (is_string($currency) && $currency !== '' ? Currency::from($currency) : null);
+            : (is_string($currency) && $currency !== '' ? Currency::tryFrom($currency) : null);
 
         $this->createdAt = $createdAt ? ($createdAt instanceof DateTime ? $createdAt : new DateTime($createdAt)) : null;
         $this->updatedAt = $updatedAt ? ($updatedAt instanceof DateTime ? $updatedAt : new DateTime($updatedAt)) : null;

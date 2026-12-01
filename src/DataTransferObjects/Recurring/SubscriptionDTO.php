@@ -110,7 +110,7 @@ class SubscriptionDTO implements DataTransferObject
 
     /**
      * The Subscription DTO constructor.
-     * 
+     *
      * @param int|null $id
      * @param string|null $domain
      * @param int|null $quantity
@@ -196,7 +196,7 @@ class SubscriptionDTO implements DataTransferObject
 
         $this->status = $status instanceof Status
             ? $status
-            : (is_string($status) && $status !== '' ? Status::from($status) : Status::UNKNOWN);
+            : (is_string($status) && $status !== '' ? (Status::tryFrom($status) ?? Status::UNKNOWN) : Status::UNKNOWN);
 
         $this->resolveMetadata($metadata);
     }

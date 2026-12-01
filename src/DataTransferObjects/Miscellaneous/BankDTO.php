@@ -20,16 +20,20 @@ class BankDTO implements DataTransferObject
     /**
      * The currency of the bank
      *
-     * @var Currency $currency
+     * Null when Paystack returns a currency this SDK does not know yet.
+     *
+     * @var Currency|null $currency
      */
-    public readonly Currency $currency;
+    public readonly ?Currency $currency;
 
     /**
      * The type of bank
      *
-     * @var BankType $type
+     * Null when Paystack returns a bank type this SDK does not know yet.
+     *
+     * @var BankType|null $type
      */
-    public readonly BankType $type;
+    public readonly ?BankType $type;
 
     /**
      * The createdAt property of the bank
@@ -64,27 +68,32 @@ class BankDTO implements DataTransferObject
      * @param bool $is_deleted
      * @param DateTime|string $createdAt
      * @param DateTime|string $updatedAt
+     *
+     * Every field is optional and unknown fields are absorbed by `...$args`, so a
+     * new field or a new currency/bank type from Paystack cannot break listBanks().
      */
     public function __construct(
-        public readonly int $id,
-        public readonly string $name,
-        public readonly string $slug,
-        public readonly string $code,
-        public readonly string $longcode,
-        public readonly ?string $gateway,
-        public readonly string $country,
-        Currency|string $currency,
-        BankType|string $type,
-        public readonly bool $pay_with_bank,
-        public readonly bool $supports_transfer,
-        public readonly bool $available_for_direct_debit,
-        public readonly bool $active,
-        public readonly bool $is_deleted,
+        public readonly ?int $id = null,
+        public readonly ?string $name = null,
+        public readonly ?string $slug = null,
+        public readonly ?string $code = null,
+        public readonly ?string $longcode = null,
+        public readonly ?string $gateway = null,
+        public readonly ?string $country = null,
+        Currency|string|null $currency = null,
+        BankType|string|null $type = null,
+        public readonly ?bool $pay_with_bank = null,
+        public readonly ?bool $supports_transfer = null,
+        public readonly ?bool $available_for_direct_debit = null,
+        public readonly ?bool $active = null,
+        public readonly ?bool $is_deleted = null,
         DateTime|string|null $createdAt = null,
         DateTime|string|null $updatedAt = null,
+
+        ...$args
     ) {
-        $this->currency = $currency instanceof Currency ? $currency : Currency::from($currency);
-        $this->type = $type instanceof BankType ? $type : BankType::from($type);
+        $this->currency = $currency instanceof Currency ? $currency : (\is_string($currency) ? Currency::tryFrom($currency) : null);
+        $this->type = $type instanceof BankType ? $type : (\is_string($type) ? BankType::tryFrom($type) : null);
 
         $this->createdAt = $createdAt instanceof DateTime ? $createdAt : ($createdAt ? new DateTime($createdAt) : null);
         $this->updatedAt = $updatedAt instanceof DateTime ? $updatedAt : ($updatedAt ? new DateTime($updatedAt) : null);

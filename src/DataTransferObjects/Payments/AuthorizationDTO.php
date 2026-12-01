@@ -42,7 +42,7 @@ class AuthorizationDTO implements DataTransferObject
 
     /**
      * The Authorization DTO constructor.
-     * 
+     *
      * @param string $authorization_code
      * @param string $bin
      * @param string $last4
@@ -80,11 +80,11 @@ class AuthorizationDTO implements DataTransferObject
     ) {
         $this->channel = $channel instanceof Channels
             ? $channel
-            : (is_string($channel) && $channel !== '' ? Channels::from($channel) : null);
+            : (is_string($channel) && $channel !== '' ? Channels::tryFrom($channel) : null);
 
         $this->exp_month = $exp_month instanceof Month
             ? $exp_month
-            : ($exp_month !== null && $exp_month !== '' ? Month::fromValue($exp_month) : null);
+            : ($exp_month !== null && $exp_month !== '' ? Month::tryFromValue($exp_month) : null);
 
         $this->reusable = $reusable !== null ? (bool) $reusable : null;
     }

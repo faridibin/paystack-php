@@ -80,11 +80,11 @@ class RecipientDTO implements DataTransferObject
 
         $this->type = $type instanceof RecipientType
             ? $type
-            : (is_string($type) && $type !== '' ? RecipientType::from($type) : null);
+            : (is_string($type) && $type !== '' ? RecipientType::tryFrom($type) : null);
 
         $this->currency = $currency instanceof Currency
             ? $currency
-            : (is_string($currency) && $currency !== '' ? Currency::from($currency) : null);
+            : (is_string($currency) && $currency !== '' ? Currency::tryFrom($currency) : null);
 
         $createdAt ??= $created_at;
         $updatedAt ??= $updated_at;

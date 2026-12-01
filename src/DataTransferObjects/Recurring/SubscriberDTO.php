@@ -57,10 +57,10 @@ class SubscriberDTO implements DataTransferObject
     ) {
         $this->currency = $currency instanceof Currency
             ? $currency
-            : (is_string($currency) && $currency !== '' ? Currency::from($currency) : null);
+            : (is_string($currency) && $currency !== '' ? Currency::tryFrom($currency) : null);
 
         $this->status = $subscription_status instanceof Status
             ? $subscription_status
-            : (is_string($subscription_status) && $subscription_status !== '' ? Status::from($subscription_status) : null);
+            : (is_string($subscription_status) && $subscription_status !== '' ? Status::tryFrom($subscription_status) : null);
     }
 }
