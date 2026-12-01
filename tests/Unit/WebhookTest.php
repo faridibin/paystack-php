@@ -37,3 +37,13 @@ it('accepts all three Paystack whitelisted IPs', function () {
         expect(Webhook::isIpWhitelisted($ip))->toBeInstanceOf(Webhook::class);
     }
 });
+
+it('keeps the secret key out of the trace when the signature is invalid', function () {
+    try {
+        Webhook::validateSignature('{}', 'bad-signature', 'sk_live_WEBHOOKSECRET');
+        $this->fail('Expected PaystackException');
+    } catch (\Faridibin\Paystack\Exceptions\PaystackException $e) {
+        expect($e->getTraceAsString())->not->toContain('sk_live_WEBHOOK')
+            ->and(print_r($e->getTrace(), true))->not->toContain('sk_live_WEBHOOKSECRET');
+    }
+});

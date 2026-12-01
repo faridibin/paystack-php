@@ -98,3 +98,50 @@ it('serializes back to an array including meta', function () {
         ->and($array['data'])->toBe(['a' => 1])
         ->and($array['meta'])->toBe(['total' => 3]);
 });
+
+// ── Opting into exceptions (point 6) ─────────────────────────────────────────
+
+it('reports success and failure', function () {
+    expect((new Response(['status' => true]))->successful())->toBeTrue()
+        ->and((new Response(['status' => true]))->failed())->toBeFalse()
+        ->and((new Response(new \Faridibin\Paystack\Exceptions\ApiException('x', 400)))->failed())->toBeTrue();
+});
+
+it('exposes the typed exception it was built from', function () {
+    $e = new \Faridibin\Paystack\Exceptions\AuthenticationException('Invalid key');
+
+    expect((new Response($e))->getException())->toBe($e)
+        ->and((new Response(['status' => true]))->getException())->toBeNull();
+});
+
+it('throws the typed exception on demand', function () {
+    $response = new Response(new \Faridibin\Paystack\Exceptions\NotFoundException('Transaction not found', 404));
+
+    expect(fn () => $response->throw())
+        ->toThrow(\Faridibin\Paystack\Exceptions\NotFoundException::class, 'Transaction not found');
+});
+
+it('returns itself from throw() when the request succeeded', function () {
+    $response = new Response(['status' => true, 'data' => ['id' => 1]]);
+
+    expect($response->throw())->toBe($response);
+});
+
+it('throws an ApiException for a 2xx body that reports status false', function () {
+    expect(fn () => (new Response(['status' => false, 'message' => 'Nope']))->throw())
+        ->toThrow(\Faridibin\Paystack\Exceptions\ApiException::class, 'Nope');
+});
+
+it('does not put a stack trace in the error payload', function () {
+    $data = (new Response(new \Faridibin\Paystack\Exceptions\ApiException('x', 400)))->getData()->toArray();
+
+    expect($data)->not->toHaveKey('trace')
+        ->and($data['error'])->toBe('x');
+});
+
+it('handles responses that have no data key', function () {
+    $response = new Response(['status' => true, 'message' => 'OTP disabled']);
+
+    expect($response->getData())->toBeNull()
+        ->and($response->toArray())->toBe(['status' => true, 'message' => 'OTP disabled', 'data' => null]);
+});
